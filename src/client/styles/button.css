@@ -1,0 +1,40 @@
+.build-button {
+    background-color: var(--button-color);
+    color: var(--button-text-color);
+    border: 1px solid var(--border-color);
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px 24px;
+    cursor: pointer;
+    border-radius: 8px;
+    height: 50px;
+    font: inherit;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    box-shadow: 0 3px 8px rgba(31, 41, 55, 0.1);
+    transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.build-button:hover {
+    background-color: var(--button-hover-color);
+    color: var(--button-text-color);
+    transform: translateY(-2px);
+}
+
+.build-button:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 3px;
+}
+
+.build-button:active {
+    background-color: var(--active-button-color);
+    color: var(--active-button-text-color);
+    border-left: 4px solid var(--active-button-border-color);
+    transform: translateY(0);
+}
+
+.build-button.active {
+    background-color: var(--active-button-color);
+    color: var(--active-button-text-color);
+    border-left: 4px solid var(--active-button-border-color);
+}

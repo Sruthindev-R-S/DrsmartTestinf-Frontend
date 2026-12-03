@@ -1,0 +1,324 @@
+.booking-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  margin-left: 220px;
+  padding: 48px;
+  color: #172033;
+  background: #f8fafc;
+}
+
+.booking-content {
+  width: min(100%, 960px);
+  margin: 0 auto;
+}
+
+.booking-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.booking-subtitle {
+  margin: 8px 0 28px;
+  color: #64748b;
+}
+
+.doctor-search {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: white;
+  color: #172033;
+  font: inherit;
+}
+
+.doctor-search-form {
+  display: grid;
+  gap: 8px;
+}
+
+.doctor-search-form label {
+  color: #172033;
+  font-weight: 700;
+}
+
+.doctor-search-row {
+  align-items: stretch;
+  display: flex;
+  gap: 12px;
+}
+
+.doctor-search-row .doctor-search {
+  flex: 1;
+}
+
+.doctor-search-row .booking-button {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.doctor-search:focus {
+  outline: 2px solid #172033;
+  outline-offset: 2px;
+}
+
+.doctor-results {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.doctor-result {
+  width: 100%;
+  padding: 20px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.doctor-result:hover {
+  border-color: #172033;
+}
+
+.doctor-result-content {
+  align-items: center;
+  display: flex;
+  gap: 16px;
+}
+
+.doctor-result-image {
+  width: 72px;
+  height: 72px;
+  flex: 0 0 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #e2e8f0;
+}
+
+.doctor-result h2 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.doctor-result p {
+  margin: 4px 0;
+  color: #475569;
+}
+
+.no-results {
+  margin-top: 24px;
+  color: #64748b;
+}
+
+.doctor-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.doctor-modal {
+  position: relative;
+  width: min(100%, 520px);
+  padding: 28px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.25);
+}
+
+.doctor-modal h2 {
+  margin: 0 32px 20px 0;
+}
+
+.doctor-modal p {
+  margin: 12px 0;
+  color: #475569;
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  color: #172033;
+  cursor: pointer;
+  font-size: 1.25rem;
+}
+
+.booking-fields {
+  display: grid;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.booking-fields label {
+  color: #172033;
+  font-weight: 700;
+}
+
+.booking-fields input,
+.booking-fields select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  color: #172033;
+  font: inherit;
+}
+
+.booking-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.booking-button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #172033;
+  border-radius: 6px;
+  background: #172033;
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.booking-button.cancel {
+  background: white;
+  color: #172033;
+}
+
+.booking-success {
+  padding: 8px 0;
+}
+
+.user-booking-card {
+  padding: 20px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+
+.user-booking-card h2 {
+  margin: 0 0 12px;
+}
+
+.user-booking-card p {
+  margin: 8px 0;
+  color: #475569;
+}
+
+.user-booking-card .booking-button {
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .booking-page {
+    margin-left: 180px;
+    padding: 24px 20px;
+  }
+
+  .doctor-search-row {
+    flex-direction: column;
+  }
+}
+
+.user-profile-card {
+  padding: 24px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+
+.profile-type-label {
+  display: block;
+  margin-bottom: 12px;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.profile-delete-button {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 1px solid #e2a8a8;
+  border-radius: 6px;
+  background: #fff5f5;
+  color: #a23d3d;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.profile-delete-button:hover {
+  background: #fce4e4;
+}
+
+.user-profile-card p {
+  margin: 12px 0;
+}
+
+.user-profile-list {
+  display: grid;
+  gap: 12px;
+}
+
+.add-profile-form {
+  display: grid;
+  gap: 18px;
+  margin-top: 24px;
+  padding: 24px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+
+.add-profile-form h2 {
+  margin: 0;
+}
+
+.profile-form-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.profile-form-fields label {
+  display: grid;
+  gap: 8px;
+  color: #172033;
+  font-weight: 700;
+}
+
+.profile-form-fields input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font: inherit;
+}
+
+@media (max-width: 760px) {
+  .profile-form-fields {
+    grid-template-columns: 1fr;
+  }
+}

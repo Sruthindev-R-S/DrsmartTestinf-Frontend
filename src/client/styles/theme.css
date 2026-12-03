@@ -1,0 +1,284 @@
+html {
+  color-scheme: light;
+}
+
+html.dark-theme {
+  color-scheme: dark;
+  --sidebar-color: #202a2a;
+  --button-color: #2b3837;
+  --button-text-color: #e7f0ec;
+  --button-hover-color: #374745;
+  --active-button-color: #435452;
+  --active-button-text-color: #f5faf7;
+  --active-button-border-color: #8db9a4;
+  --content-background: #111918;
+  --surface-color: #1b2624;
+  --border-color: #344340;
+  --muted-gray: #aabbb5;
+  --accent-color: #d7eee2;
+}
+
+html.dark-theme body {
+  background: #111918;
+  color: #e7f0ec;
+}
+
+html.dark-theme .theme-toggle {
+  background: #2c3937;
+  border-color: #4a5b56;
+  color: #e7f0ec;
+}
+
+html.dark-theme .theme-toggle:hover {
+  background: #3a4b47;
+}
+
+html.dark-theme .dashboard,
+html.dark-theme .registration-page,
+html.dark-theme .booking-page,
+html.dark-theme .booking-content,
+html.dark-theme .user-page-with-sidebar {
+  background: var(--content-background);
+  color: #e7f0ec;
+}
+
+html.dark-theme .sidebar {
+  background: var(--sidebar-color);
+  border-color: #354441;
+  box-shadow: 4px 0 18px rgba(0, 0, 0, 0.28);
+}
+
+html.dark-theme .build-button {
+  background: var(--button-color);
+  border-color: var(--border-color);
+  color: var(--button-text-color);
+  box-shadow: none;
+}
+
+html.dark-theme .build-button:hover,
+html.dark-theme .build-button.active {
+  background: var(--active-button-color);
+  color: var(--active-button-text-color);
+}
+
+html.dark-theme .profile-form,
+html.dark-theme .doctor-login-form,
+html.dark-theme .profile-page .profile-form,
+html.dark-theme .doctor-summary,
+html.dark-theme .stat-card,
+html.dark-theme .analytics-panel,
+html.dark-theme .queue-page td,
+html.dark-theme .doctor-result,
+html.dark-theme .user-booking-card,
+html.dark-theme .booking-modal,
+html.dark-theme .doctor-modal {
+  background: var(--surface-color);
+  border-color: var(--border-color);
+  color: #e7f0ec;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18);
+}
+
+html.dark-theme .profile-heading,
+html.dark-theme .profile-name,
+html.dark-theme .profile-role,
+html.dark-theme .profile-subtitle,
+html.dark-theme .profile-field label,
+html.dark-theme .profile-field-label,
+html.dark-theme .profile-days legend,
+html.dark-theme .booking-title,
+html.dark-theme .booking-subtitle,
+html.dark-theme .doctor-result h2,
+html.dark-theme .user-booking-card h2,
+html.dark-theme .queue-header h1,
+html.dark-theme .queue-page td,
+html.dark-theme .panel-heading h2,
+html.dark-theme .overview-header h1,
+html.dark-theme .stat-card strong,
+html.dark-theme .booking-patient strong {
+  color: #e7f0ec;
+}
+
+html.dark-theme .doctor-result-image {
+  background: #2b3837;
+}
+
+html.dark-theme .profile-field input,
+html.dark-theme .profile-field select,
+html.dark-theme .profile-field textarea,
+html.dark-theme .queue-session-picker select,
+html.dark-theme .overview-session-picker select,
+html.dark-theme .doctor-login-form .profile-field input,
+html.dark-theme .doctor-search,
+html.dark-theme .booking-fields input,
+html.dark-theme .booking-fields select {
+  background: #121b1a;
+  border-color: #40514c;
+  color: #edf7f2;
+}
+
+html.dark-theme .doctor-search-form label {
+  color: #d7e8df;
+}
+
+html.dark-theme .profile-field input::placeholder,
+html.dark-theme .doctor-search::placeholder {
+  color: #8da099;
+}
+
+html.dark-theme .weekday-options {
+  background: #121b1a;
+  border-color: #40514c;
+}
+
+html.dark-theme .weekday-options label {
+  color: #d7e8df;
+}
+
+html.dark-theme .weekday-options input {
+  accent-color: #8fc4a9;
+}
+
+html.dark-theme .profile-action,
+html.dark-theme .booking-button {
+  background: #8fc4a9;
+  color: #12211b;
+}
+
+html.dark-theme .profile-action.secondary,
+html.dark-theme .session-add-button,
+html.dark-theme .session-remove-button,
+html.dark-theme .profile-delete-button {
+  background: transparent;
+  border-color: #52635d;
+  color: #c1e0cf;
+}
+
+html.dark-theme .profile-action.secondary:hover,
+html.dark-theme .session-add-button:hover,
+html.dark-theme .session-remove-button:hover,
+html.dark-theme .profile-delete-button:hover {
+  background: #2d3d39;
+}
+
+html.dark-theme .doctor-login-page {
+  background: #111918;
+}
+
+html.dark-theme .login-page {
+  background: #111918;
+}
+
+html.dark-theme .login-panel {
+  background: #182321;
+}
+
+html.dark-theme .login-brand-panel {
+  background: #101b19;
+}
+
+html.dark-theme .login-panel h2,
+html.dark-theme .login-brand-panel h1,
+html.dark-theme .login-form .profile-field label {
+  color: #e7f0ec;
+}
+
+html.dark-theme .user-sidebar {
+  background: #17211f;
+}
+
+html.dark-theme .user-sidebar button {
+  background: #293634;
+  color: #e7f0ec;
+}
+
+html.dark-theme .user-sidebar button:hover {
+  background: #3a4b47;
+}
+
+html.dark-theme .booking-page .booking-content {
+  background: #111918;
+}
+
+html.dark-theme .booking-page .doctor-result p,
+html.dark-theme .booking-page .no-results,
+html.dark-theme .user-booking-card p {
+  color: #aabbb5;
+}
+
+html.dark-theme .queue-progress {
+  background: #24312e;
+  color: #bfd4c9;
+}
+
+html.dark-theme .queue-current,
+html.dark-theme .queue-subtitle,
+html.dark-theme .overview-subtitle,
+html.dark-theme .stat-note,
+html.dark-theme .doctor-summary span {
+  color: #9eb2a9;
+}
+
+html.dark-theme .queue-page th {
+  background: #2b3837;
+  border-color: #40514c;
+  color: #e7f0ec;
+}
+
+html.dark-theme .queue-page td {
+  border-color: #344340;
+}
+
+html.dark-theme .queue-session-picker,
+html.dark-theme .overview-session-picker,
+html.dark-theme .queue-empty {
+  color: #bfd4c9 !important;
+}
+
+html.dark-theme .arrival-chart::before {
+  background: var(--surface-color);
+}
+
+.theme-toggle {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--button-text-color);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  gap: 8px;
+  justify-content: center;
+  min-height: 42px;
+  padding: 9px 12px;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.theme-toggle:hover {
+  background: var(--button-hover-color);
+}
+
+.theme-toggle-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.sidebar .theme-toggle {
+  margin-top: 8px;
+}
+
+.standalone-theme-toggle {
+  position: fixed;
+  right: 24px;
+  top: 24px;
+  z-index: 10;
+}
+
+@media (max-width: 640px) {
+  .standalone-theme-toggle {
+    right: 14px;
+    top: 14px;
+  }
+}

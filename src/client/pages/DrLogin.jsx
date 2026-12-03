@@ -1,0 +1,613 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Navbar from "../../components/Navbar";
+import { saveDoctorProfile } from "../data/doctorProfile";
+import { loginDoctor, registerDoctor, verifyDoctorEmail } from "../../api";
+import "./DrLogin.css";
+
+const allWeekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+export default function DrLogin() {
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState("login");
+
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPhone, setLoginPhone] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginStatus, setLoginStatus] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+
+  const [verifyEmail, setVerifyEmail] = useState("");
+  const [verifyOtp, setVerifyOtp] = useState("");
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [showVerifyModal, setShowVerifyModal] = useState(false);
+
+  const [regName, setRegName] = useState("");
+  const [regEmail, setRegEmail] = useState("");
+  const [regPhone, setRegPhone] = useState("");
+  const [regPassword, setRegPassword] = useState("");
+  const [regConfirmPassword, setRegConfirmPassword] = useState("");
+  const [regQualifications, setRegQualifications] = useState(["MBBS, MD"]);
+  const [regWorkingDays, setRegWorkingDays] = useState(["Monday", "Tuesday", "Wednesday", "Friday"]);
+  const [regTimes, setRegTimes] = useState(["10:00 AM - 02:00 PM"]);
+  const [regStatus, setRegStatus] = useState("");
+  const [regError, setRegError] = useState("");
+  const [isRegistering, setIsRegistering] = useState(false);
+
+  async function handleLoginSubmit(e) {
+    e.preventDefault();
+    setLoginError("");
+    setLoginStatus("");
+
+    const email = loginEmail.trim();
+    if (!email) {
+      setLoginError("Please enter your registered email address.");
+      return;
+    }
+    if (!loginPassword) {
+      setLoginError("Please enter your account password.");
+      return;
+    }
+
+    setIsLoggingIn(true);
+    setLoginStatus("Signing in to doctor dashboard...");
+
+    try {
+      const response = await loginDoctor({
+        email,
+        password: loginPassword,
+        phone_number: loginPhone.trim() || undefined,
+      });
+
+      const doctor = response.doctor || response.user || response;
+      if (doctor.verified === false) {
+        setVerifyEmail(doctor.email || email);
+        setShowVerifyModal(true);
+        setLoginStatus("Account not verified yet. Please enter the OTP sent to your email.");
+        return;
+      }
+
+      saveDoctorProfile(doctor);
+      navigate("/Dr/dashboard");
+    } catch (err) {
+      setLoginError(err.message || "Sign in failed. Check your credentials.");
+      setLoginStatus("");
+    } finally {
+      setIsLoggingIn(false);
+    }
+  }
+
+  async function handleVerifySubmit(e) {
+    e.preventDefault();
+    setLoginError("");
+    setRegError("");
+
+    if (!verifyOtp.trim()) {
+      setLoginError("Please enter the 4-digit OTP code.");
+      return;
+    }
+
+    setIsVerifying(true);
+    try {
+      const response = await verifyDoctorEmail({
+        email: verifyEmail.trim(),
+        otp: verifyOtp.trim(),
+      });
+
+      setLoginStatus(response.message || "Email verified successfully! Signing in...");
+      setShowVerifyModal(false);
+      const res = await loginDoctor({
+        email: verifyEmail.trim(),
+        password: loginPassword || regPassword,
+      });
+      saveDoctorProfile(res.doctor || res.user || res);
+      navigate("/Dr/dashboard");
+    } catch (err) {
+      setLoginError(err.message || "Invalid OTP verification code.");
+    } finally {
+      setIsVerifying(false);
+    }
+  }
+
+  function handleWeekdayToggle(day) {
+    setRegWorkingDays((prev) =>
+      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
+    );
+  }
+
+  function handleAddQualification() {
+    setRegQualifications((prev) => [...prev, ""]);
+  }
+
+  function handleUpdateQualification(index, val) {
+    setRegQualifications((prev) =>
+      prev.map((item, idx) => (idx === index ? val : item))
+    );
+  }
+
+  function handleRemoveQualification(index) {
+    if (regQualifications.length <= 1) return;
+    setRegQualifications((prev) => prev.filter((_, idx) => idx !== index));
+  }
+
+  function handleAddTimeSlot() {
+    setRegTimes((prev) => [...prev, ""]);
+  }
+
+  function handleUpdateTimeSlot(index, val) {
+    setRegTimes((prev) => prev.map((item, idx) => (idx === index ? val : item)));
+  }
+
+  function handleRemoveTimeSlot(index) {
+    if (regTimes.length <= 1) return;
+    setRegTimes((prev) => prev.filter((_, idx) => idx !== index));
+  }
+
+  async function handleRegisterSubmit(e) {
+    e.preventDefault();
+    setRegError("");
+    setRegStatus("");
+
+    if (regPassword !== regConfirmPassword) {
+      setRegError("Passwords do not match.");
+      return;
+    }
+    if (regWorkingDays.length === 0) {
+      setRegError("Please select at least one available working day.");
+      return;
+    }
+
+    setIsRegistering(true);
+    setRegStatus("Registering clinic and doctor credentials...");
+
+    const cleanQualifications = regQualifications.filter(Boolean);
+    const cleanTimes = regTimes.filter(Boolean);
+
+    try {
+      const response = await registerDoctor({
+        name: regName.trim(),
+        email: regEmail.trim(),
+        password: regPassword,
+        phone_number: regPhone.trim(),
+        medical_qualifications: cleanQualifications,
+        available_days: regWorkingDays,
+        consultation_time: cleanTimes.join(", "),
+      });
+
+      setRegStatus(response.message || "Registration successful! Enter the OTP sent to your email to verify.");
+      setVerifyEmail(regEmail.trim());
+      setShowVerifyModal(true);
+    } catch (err) {
+      setRegError(err.message || "Unable to complete doctor registration.");
+    } finally {
+      setIsRegistering(false);
+    }
+  }
+
+  return (
+    <div className="dr-login-page">
+      <Navbar />
+
+      <section className="dr-login-hero">
+        <div className="dr-login-container">
+          <div className="dr-login-header">
+            <div className="dr-badge">Doctor &amp; Clinic Portal</div>
+            <h1 className="dr-login-title">
+              Smart Booking System &amp; <br />
+              <span className="dr-title-highlight">Queue Management</span>
+            </h1>
+            <p className="dr-login-subtitle">
+              Sign in to manage real-time queues and active consultations, or register a new clinic with Noble Edge.
+            </p>
+
+            <div className="dr-tab-bar" role="tablist" aria-label="Doctor access tabs">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "login"}
+                className={`dr-tab-btn ${activeTab === "login" ? "active" : ""}`}
+                onClick={() => {
+                  setActiveTab("login");
+                  setLoginError("");
+                }}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                  <polyline points="10 17 15 12 10 7" />
+                  <line x1="15" y1="12" x2="3" y2="12" />
+                </svg>
+                <span>Doctor Login</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "register"}
+                className={`dr-tab-btn ${activeTab === "register" ? "active" : ""}`}
+                onClick={() => {
+                  setActiveTab("register");
+                  setRegError("");
+                }}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <line x1="19" y1="8" x2="19" y2="14" />
+                  <line x1="22" y1="11" x2="16" y2="11" />
+                </svg>
+                <span>Doctor Registration</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="dr-card">
+            {showVerifyModal ? (
+              <div className="dr-login-form-wrapper">
+                <div className="dr-form-intro">
+                  <h3>Verify Doctor Email</h3>
+                  <p>A verification code was sent to {verifyEmail}. Enter the code below.</p>
+                </div>
+
+                {loginError && (
+                  <div className="dr-status-message error" role="alert">
+                    <span>{loginError}</span>
+                  </div>
+                )}
+
+                {loginStatus && !loginError && (
+                  <div className="dr-status-message info" role="status">
+                    <span>{loginStatus}</span>
+                  </div>
+                )}
+
+                <form onSubmit={handleVerifySubmit}>
+                  <div className="dr-form-group">
+                    <label htmlFor="modal-otp">
+                      4-Digit Verification Code <span style={{ color: "#dc2626" }}>*</span>
+                    </label>
+                    <input
+                      id="modal-otp"
+                      type="text"
+                      maxLength={6}
+                      placeholder="e.g. 4829"
+                      value={verifyOtp}
+                      onChange={(e) => setVerifyOtp(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="dr-submit-btn"
+                    disabled={isVerifying}
+                  >
+                    {isVerifying ? "Verifying..." : "Verify & Sign In"}
+                  </button>
+
+                  <div className="dr-card-footer">
+                    <button
+                      type="button"
+                      className="btn-link-action"
+                      onClick={() => setShowVerifyModal(false)}
+                    >
+                      Back to Login
+                    </button>
+                  </div>
+                </form>
+              </div>
+            ) : activeTab === "login" ? (
+              <div className="dr-login-form-wrapper">
+                <div className="dr-form-intro">
+                  <h3>Doctor &amp; Clinic Sign In</h3>
+                  <p>Access your live token queue and patient management console.</p>
+                </div>
+
+                {loginError && (
+                  <div className="dr-status-message error" role="alert">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="8" x2="12" y2="12" />
+                      <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    <span>{loginError}</span>
+                  </div>
+                )}
+
+                {loginStatus && !loginError && (
+                  <div className="dr-status-message info" role="status">
+                    <span>{loginStatus}</span>
+                  </div>
+                )}
+
+                <form onSubmit={handleLoginSubmit}>
+                  <div className="dr-form-row">
+                    <div className="dr-form-group">
+                      <label htmlFor="login-email">
+                        Email Address <span style={{ color: "#dc2626" }}>*</span>
+                      </label>
+                      <input
+                        id="login-email"
+                        type="email"
+                        autoComplete="email"
+                        placeholder="sarah.johnson@example.com"
+                        value={loginEmail}
+                        onChange={(e) => setLoginEmail(e.target.value)}
+                        required
+                      />
+                    </div>
+
+                    <div className="dr-form-group">
+                      <label htmlFor="login-phone">
+                        Phone Number <span>(Optional)</span>
+                      </label>
+                      <input
+                        id="login-phone"
+                        type="tel"
+                        autoComplete="tel"
+                        placeholder="e.g. +1234567890"
+                        value={loginPhone}
+                        onChange={(e) => setLoginPhone(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="dr-form-group">
+                    <label htmlFor="login-password">
+                      Password <span style={{ color: "#dc2626" }}>*</span>
+                    </label>
+                    <input
+                      id="login-password"
+                      type="password"
+                      autoComplete="current-password"
+                      placeholder="Enter your clinic password"
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="dr-submit-btn"
+                    disabled={isLoggingIn}
+                  >
+                    {isLoggingIn ? "Authenticating..." : "Sign In to Clinic Dashboard"}
+                  </button>
+
+                  <div className="dr-card-footer">
+                    <p className="dr-switch-prompt">
+                      Don&apos;t have a clinic account?{" "}
+                      <button
+                        type="button"
+                        className="btn-link-action"
+                        onClick={() => {
+                          setActiveTab("register");
+                          setRegError("");
+                        }}
+                      >
+                        Register doctor here
+                      </button>
+                    </p>
+                  </div>
+                </form>
+              </div>
+            ) : (
+              <div className="dr-register-form-wrapper">
+                <div className="dr-form-intro">
+                  <h3>Doctor &amp; Clinic Registration</h3>
+                  <p>Join the Noble Edge network and automate your patient queuing workflow.</p>
+                </div>
+
+                {regError && (
+                  <div className="dr-status-message error" role="alert">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="8" x2="12" y2="12" />
+                      <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    <span>{regError}</span>
+                  </div>
+                )}
+
+                {regStatus && !regError && (
+                  <div className="dr-status-message success" role="status">
+                    <span>{regStatus}</span>
+                  </div>
+                )}
+
+                <form onSubmit={handleRegisterSubmit}>
+                  <div className="dr-form-group">
+                    <label htmlFor="reg-name">
+                      Doctor Full Name <span style={{ color: "#dc2626" }}>*</span>
+                    </label>
+                    <input
+                      id="reg-name"
+                      type="text"
+                      placeholder="e.g. Dr. Sarah Johnson"
+                      value={regName}
+                      onChange={(e) => setRegName(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="dr-form-row">
+                    <div className="dr-form-group">
+                      <label htmlFor="reg-email">
+                        Official Email <span style={{ color: "#dc2626" }}>*</span>
+                      </label>
+                      <input
+                        id="reg-email"
+                        type="email"
+                        placeholder="doctor@clinic.com"
+                        value={regEmail}
+                        onChange={(e) => setRegEmail(e.target.value)}
+                        required
+                      />
+                    </div>
+
+                    <div className="dr-form-group">
+                      <label htmlFor="reg-phone">
+                        Contact Phone <span style={{ color: "#dc2626" }}>*</span>
+                      </label>
+                      <input
+                        id="reg-phone"
+                        type="tel"
+                        placeholder="e.g. +1234567890"
+                        value={regPhone}
+                        onChange={(e) => setRegPhone(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="dr-form-row">
+                    <div className="dr-form-group">
+                      <label htmlFor="reg-password">
+                        Password <span style={{ color: "#dc2626" }}>*</span>
+                      </label>
+                      <input
+                        id="reg-password"
+                        type="password"
+                        autoComplete="new-password"
+                        placeholder="Create strong password"
+                        value={regPassword}
+                        onChange={(e) => setRegPassword(e.target.value)}
+                        required
+                      />
+                    </div>
+
+                    <div className="dr-form-group">
+                      <label htmlFor="reg-confirm-password">
+                        Confirm Password <span style={{ color: "#dc2626" }}>*</span>
+                      </label>
+                      <input
+                        id="reg-confirm-password"
+                        type="password"
+                        autoComplete="new-password"
+                        placeholder="Re-enter password"
+                        value={regConfirmPassword}
+                        onChange={(e) => setRegConfirmPassword(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="dr-form-group">
+                    <label>Medical Qualifications</label>
+                    {regQualifications.map((qual, idx) => (
+                      <div className="dynamic-entry-row" key={`qual-${idx}`}>
+                        <input
+                          type="text"
+                          placeholder="e.g. MBBS, MD - Cardiology"
+                          value={qual}
+                          onChange={(e) => handleUpdateQualification(idx, e.target.value)}
+                          required
+                        />
+                        {regQualifications.length > 1 && (
+                          <button
+                            type="button"
+                            className="btn-remove-entry"
+                            onClick={() => handleRemoveQualification(idx)}
+                            aria-label="Remove qualification"
+                          >
+                            &times;
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      className="btn-add-entry"
+                      onClick={handleAddQualification}
+                    >
+                      + Add Another Qualification
+                    </button>
+                  </div>
+
+                  <div className="dr-form-group">
+                    <label>Available Working Days</label>
+                    <div className="weekday-checklist">
+                      {allWeekdays.map((day) => {
+                        const isChecked = regWorkingDays.includes(day);
+                        return (
+                          <label
+                            key={day}
+                            className={`weekday-chip ${isChecked ? "checked" : ""}`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={() => handleWeekdayToggle(day)}
+                            />
+                            <span>{day}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="dr-form-group">
+                    <label>Consultation Session Times</label>
+                    {regTimes.map((time, idx) => (
+                      <div className="dynamic-entry-row" key={`time-${idx}`}>
+                        <input
+                          type="text"
+                          placeholder="e.g. 10:00 AM - 02:00 PM"
+                          value={time}
+                          onChange={(e) => handleUpdateTimeSlot(idx, e.target.value)}
+                          required
+                        />
+                        {regTimes.length > 1 && (
+                          <button
+                            type="button"
+                            className="btn-remove-entry"
+                            onClick={() => handleRemoveTimeSlot(idx)}
+                            aria-label="Remove session time"
+                          >
+                            &times;
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      className="btn-add-entry"
+                      onClick={handleAddTimeSlot}
+                    >
+                      + Add Another Time Slot
+                    </button>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="dr-submit-btn"
+                    disabled={isRegistering}
+                  >
+                    {isRegistering ? "Creating Account..." : "Register Doctor & Clinic"}
+                  </button>
+
+                  <div className="dr-card-footer">
+                    <p className="dr-switch-prompt">
+                      Already registered your clinic?{" "}
+                      <button
+                        type="button"
+                        className="btn-link-action"
+                        onClick={() => {
+                          setActiveTab("login");
+                          setLoginError("");
+                        }}
+                      >
+                        Sign in to account
+                      </button>
+                    </p>
+                  </div>
+                </form>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

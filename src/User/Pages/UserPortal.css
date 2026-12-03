@@ -1,0 +1,730 @@
+.user-portal-page {
+  min-height: 100vh;
+  background-color: var(--content-background, #f9fafb);
+  color: #1f2937;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.user-portal-main {
+  margin-left: 230px;
+  min-height: 100vh;
+  box-sizing: border-box;
+  background-color: var(--content-background, #f9fafb);
+  transition: background-color 200ms ease, margin-left 200ms ease;
+}
+
+@media (max-width: 768px) {
+  .user-portal-main {
+    margin-left: 190px;
+  }
+}
+
+.user-portal-hero {
+  position: relative;
+  background-color: #f8fafc;
+  background-image: 
+    radial-gradient(1000px 520px at 50% -40px, rgba(46, 125, 97, 0.12), transparent 75%),
+    radial-gradient(640px 340px at 10% 30%, rgba(37, 99, 235, 0.05), transparent 70%),
+    radial-gradient(550px 300px at 90% 40%, rgba(16, 185, 129, 0.06), transparent 70%),
+    radial-gradient(rgba(46, 125, 97, 0.14) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  padding: 40px 24px 70px;
+  overflow: hidden;
+}
+
+.user-portal-container {
+  max-width: 860px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.user-portal-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.user-portal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #e6f3ec;
+  color: #2e7d61;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 6px 16px;
+  border-radius: 9999px;
+  margin-bottom: 16px;
+}
+
+.user-portal-title {
+  font-size: clamp(2rem, 4vw, 2.7rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  color: #111827;
+  margin: 0 0 10px;
+}
+
+.user-portal-highlight {
+  background: linear-gradient(135deg, #2e7d61, #256b52);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.user-portal-subtitle {
+  color: #4b5563;
+  font-size: 1.02rem;
+  line-height: 1.5;
+  margin: 0 auto 10px;
+  max-width: 580px;
+}
+
+.portal-status-alert {
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: fadeIn 200ms ease;
+}
+
+.portal-status-alert.info {
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #16a34a;
+}
+
+.portal-status-alert.error {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+}
+
+.portal-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.portal-section-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #111827;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profiles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.modern-profile-card {
+  background-color: #ffffff;
+  border: 1.5px solid var(--border-color, #e5e7eb);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+  transition: all 180ms ease;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.modern-profile-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  border-color: #c2e2d3;
+}
+
+.profile-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.profile-avatar-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #e6f3ec;
+  color: #2e7d61;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.profile-type-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border-radius: 9999px;
+}
+
+.profile-type-badge.primary {
+  background-color: #e6f3ec;
+  color: #2e7d61;
+}
+
+.profile-type-badge.dependent {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.profile-name {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #111827;
+  margin: 0 0 10px;
+}
+
+.profile-detail-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.88rem;
+  color: #4b5563;
+  flex: 1;
+  margin-bottom: 14px;
+}
+
+.detail-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detail-row svg {
+  color: #9ca3af;
+  flex-shrink: 0;
+}
+
+.btn-delete-profile {
+  background: transparent;
+  border: 1px solid #fee2e2;
+  color: #dc2626;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 140ms ease;
+  margin-top: auto;
+}
+
+.btn-delete-profile:hover {
+  background-color: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.add-profile-card {
+  background-color: #ffffff;
+  border: 1.5px solid var(--border-color, #e5e7eb);
+  border-radius: 16px;
+  padding: 28px 32px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.03);
+}
+
+.add-profile-header {
+  margin-bottom: 20px;
+}
+
+.add-profile-header h3 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #111827;
+  margin: 0 0 4px;
+}
+
+.add-profile-header p {
+  font-size: 0.92rem;
+  color: #64748b;
+  margin: 0;
+}
+
+.profile-inputs-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 2fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 680px) {
+  .profile-inputs-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.portal-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.portal-field-group label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #374151;
+}
+
+.portal-field-group input {
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 0.94rem;
+  padding: 11px 14px;
+  border: 1.5px solid #d1d5db;
+  border-radius: 9px;
+  background-color: #ffffff;
+  color: #111827;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.portal-field-group input:focus {
+  outline: none;
+  border-color: #2e7d61;
+  box-shadow: 0 0 0 3px rgba(46, 125, 97, 0.15);
+}
+
+.btn-add-profile-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #2e7d61, #256b52);
+  color: #ffffff;
+  border: none;
+  font: inherit;
+  font-size: 0.96rem;
+  font-weight: 700;
+  padding: 11px 24px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 160ms ease;
+  box-shadow: 0 2px 6px rgba(46, 125, 97, 0.22);
+}
+
+.btn-add-profile-submit:hover {
+  background: linear-gradient(135deg, #256b52, #1d533f);
+  transform: translateY(-1px);
+}
+
+.bookings-action-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.bookings-count-badge {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #4b5563;
+}
+
+.btn-new-appointment {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background-color: #2e7d61;
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  padding: 10px 18px;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 160ms ease;
+  box-shadow: 0 2px 6px rgba(46, 125, 97, 0.22);
+}
+
+.btn-new-appointment:hover {
+  background-color: #256b52;
+}
+
+.bookings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px;
+}
+
+.modern-booking-card {
+  background-color: #ffffff;
+  border: 1.5px solid var(--border-color, #e5e7eb);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  transition: all 180ms ease;
+}
+
+.modern-booking-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.07);
+  border-color: #c2e2d3;
+}
+
+.booking-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.booking-doctor-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.booking-doctor-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: #e6f3ec;
+  color: #2e7d61;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.booking-doctor-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #111827;
+  margin: 0 0 2px;
+}
+
+.booking-doctor-id {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #64748b;
+  background-color: #f1f5f9;
+  padding: 2px 8px;
+  border-radius: 6px;
+  display: inline-block;
+}
+
+.booking-token-box {
+  background: linear-gradient(135deg, #f0fdf4, #e6f3ec);
+  border: 1.5px dashed #2e7d61;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.booking-token-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #2e7d61;
+}
+
+.booking-token-val {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #111827;
+  letter-spacing: -0.02em;
+}
+
+.booking-details-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: #374151;
+  margin-bottom: 18px;
+  flex: 1;
+}
+
+.booking-detail-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.booking-detail-pill svg {
+  color: #6b7280;
+  flex-shrink: 0;
+}
+
+.booking-card-footer {
+  border-top: 1px solid #f1f5f9;
+  padding-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.booking-status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #16a34a;
+}
+
+.btn-location-action {
+  background-color: #ffffff;
+  color: #2e7d61;
+  border: 1.5px solid #2e7d61;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.btn-location-action:hover {
+  background-color: #e6f3ec;
+}
+
+.portal-empty-card {
+  background-color: #ffffff;
+  border: 1.5px solid var(--border-color, #e5e7eb);
+  border-radius: 16px;
+  padding: 56px 24px;
+  text-align: center;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
+}
+
+.empty-state-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: #f1f5f9;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.portal-empty-card h3 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #111827;
+  margin: 0 0 8px;
+}
+
+.portal-empty-card p {
+  color: #64748b;
+  font-size: 0.98rem;
+  margin: 0 auto 24px;
+  max-width: 440px;
+}
+
+.btn-empty-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #2e7d61;
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  padding: 12px 24px;
+  font: inherit;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 160ms ease;
+  box-shadow: 0 2px 8px rgba(46, 125, 97, 0.25);
+}
+
+.btn-empty-action:hover {
+  background-color: #256b52;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+html.dark-theme .user-portal-page,
+html.dark-theme .user-portal-main {
+  background-color: var(--content-background, #111918);
+  color: #e7f0ec;
+}
+
+html.dark-theme .user-portal-hero {
+  background-color: #0f1716;
+  background-image: 
+    radial-gradient(1000px 520px at 50% -40px, rgba(46, 125, 97, 0.26), transparent 75%),
+    radial-gradient(640px 340px at 15% 30%, rgba(37, 99, 235, 0.1), transparent 70%),
+    radial-gradient(550px 300px at 85% 40%, rgba(143, 196, 169, 0.12), transparent 70%),
+    radial-gradient(rgba(143, 196, 169, 0.1) 1px, transparent 1px);
+  border-bottom-color: #23332f;
+}
+
+html.dark-theme .user-portal-badge {
+  background-color: #1e332a;
+  color: #8fc4a9;
+}
+
+html.dark-theme .user-portal-title {
+  color: #f5faf7;
+}
+
+html.dark-theme .user-portal-highlight {
+  background: linear-gradient(135deg, #8fc4a9, #a3d7be);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html.dark-theme .user-portal-subtitle {
+  color: #aabbb5;
+}
+
+html.dark-theme .portal-section-title {
+  color: #f5faf7;
+}
+
+html.dark-theme .modern-profile-card,
+html.dark-theme .add-profile-card,
+html.dark-theme .modern-booking-card,
+html.dark-theme .portal-empty-card {
+  background-color: #1b2624;
+  border-color: #344340;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
+}
+
+html.dark-theme .profile-avatar-circle,
+html.dark-theme .booking-doctor-avatar {
+  background-color: #1e332a;
+  color: #8fc4a9;
+}
+
+html.dark-theme .profile-type-badge.primary {
+  background-color: #1e332a;
+  color: #8fc4a9;
+}
+
+html.dark-theme .profile-type-badge.dependent {
+  background-color: #22342f;
+  color: #cbd5e1;
+}
+
+html.dark-theme .profile-name,
+html.dark-theme .add-profile-header h3,
+html.dark-theme .booking-doctor-name,
+html.dark-theme .portal-empty-card h3 {
+  color: #f5faf7;
+}
+
+html.dark-theme .profile-detail-rows,
+html.dark-theme .booking-details-rows,
+html.dark-theme .add-profile-header p,
+html.dark-theme .bookings-count-badge,
+html.dark-theme .portal-empty-card p {
+  color: #aabbb5;
+}
+
+html.dark-theme .portal-field-group label {
+  color: #d7e8df;
+}
+
+html.dark-theme .portal-field-group input {
+  background-color: #121c1a;
+  border-color: #3d504b;
+  color: #edf7f2;
+}
+
+html.dark-theme .portal-field-group input:focus {
+  border-color: #8fc4a9;
+  box-shadow: 0 0 0 3px rgba(143, 196, 169, 0.2);
+}
+
+html.dark-theme .btn-add-profile-submit,
+html.dark-theme .btn-new-appointment,
+html.dark-theme .btn-empty-action {
+  background: #8fc4a9;
+  color: #12211b;
+  box-shadow: 0 4px 14px rgba(143, 196, 169, 0.22);
+}
+
+html.dark-theme .btn-add-profile-submit:hover,
+html.dark-theme .btn-new-appointment:hover,
+html.dark-theme .btn-empty-action:hover {
+  background: #a3d7be;
+}
+
+html.dark-theme .booking-doctor-id {
+  background-color: #22342f;
+  color: #cbd5e1;
+}
+
+html.dark-theme .booking-token-box {
+  background: linear-gradient(135deg, #13241e, #1a2f27);
+  border-color: #8fc4a9;
+}
+
+html.dark-theme .booking-token-label {
+  color: #8fc4a9;
+}
+
+html.dark-theme .booking-token-val {
+  color: #f5faf7;
+}
+
+html.dark-theme .booking-card-footer {
+  border-top-color: #2b3d37;
+}
+
+html.dark-theme .btn-location-action {
+  background-color: #162420;
+  border-color: #8fc4a9;
+  color: #8fc4a9;
+}
+
+html.dark-theme .btn-location-action:hover {
+  background-color: #20342e;
+}
+
+html.dark-theme .btn-delete-profile {
+  border-color: #4b2a2a;
+  color: #f87171;
+}
+
+html.dark-theme .btn-delete-profile:hover {
+  background-color: #331a1a;
+}
+
+html.dark-theme .empty-state-icon {
+  background-color: #22342f;
+  color: #8fc4a9;
+}
