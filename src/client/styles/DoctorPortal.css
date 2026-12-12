@@ -648,6 +648,88 @@
   color: #475569;
 }
 
+.bookings-panel {
+  padding: 0;
+  overflow: hidden;
+}
+
+.bookings-panel .doc-panel-header {
+  margin: 0;
+  padding: 22px 26px;
+}
+
+.bookings-result-count {
+  color: #64748b;
+  font-size: 0.82rem;
+  margin: 5px 0 0;
+}
+
+.bookings-table-wrap {
+  overflow-x: auto;
+}
+
+.bookings-table {
+  border-collapse: collapse;
+  min-width: 720px;
+  table-layout: auto;
+  width: 100%;
+}
+
+.bookings-table th {
+  background: #f6f9f7;
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 13px 18px;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.bookings-table td {
+  border-bottom: 1px solid #edf1ef;
+  color: #263832;
+  font-size: 0.86rem;
+  padding: 15px 18px;
+  vertical-align: middle;
+}
+
+.bookings-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.bookings-table td strong,
+.bookings-patient-phone {
+  display: block;
+}
+
+.bookings-table td strong {
+  color: #182b25;
+  font-weight: 750;
+}
+
+.bookings-patient-phone {
+  color: #71817a;
+  font-size: 0.75rem;
+  margin-top: 3px;
+}
+
+.bookings-empty-state {
+  color: #71817a !important;
+  height: 110px;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .bookings-dashboard {
+    padding: 22px 16px 40px !important;
+  }
+
+  .bookings-panel .doc-panel-header {
+    padding: 18px;
+  }
+}
+
 .queue-live-banner {
   background: linear-gradient(135deg, #182b25, #25443a);
   border-radius: 16px;
@@ -1303,6 +1385,30 @@ html.dark-theme .legend-item strong {
 html.dark-theme .doc-booking-item {
   background-color: #15221f;
   border-color: #344741;
+}
+
+html.dark-theme .bookings-result-count,
+html.dark-theme .bookings-patient-phone {
+  color: #aabbb5;
+}
+
+html.dark-theme .bookings-table th {
+  background-color: #15221f;
+  color: #aabbb5;
+}
+
+html.dark-theme .bookings-table td {
+  background-color: #1b2624;
+  border-bottom-color: #344741;
+  color: #edf7f2;
+}
+
+html.dark-theme .bookings-table td strong {
+  color: #f5faf7;
+}
+
+html.dark-theme .bookings-empty-state {
+  color: #aabbb5 !important;
 }
 
 html.dark-theme .doc-patient-name {
