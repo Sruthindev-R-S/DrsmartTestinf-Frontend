@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle";
 import { doctorProfileStorageKey, getStoredDoctorProfile } from "../data/doctorProfile";
+import { clearAccessToken } from "../../api";
 import "../styles/DoctorPortal.css";
 
 export default function Sidebar() {
@@ -16,6 +17,7 @@ export default function Sidebar() {
 
   function handleSignOut() {
     window.localStorage.removeItem(doctorProfileStorageKey);
+    clearAccessToken("doctor");
     navigate("/Dr/login");
   }
 

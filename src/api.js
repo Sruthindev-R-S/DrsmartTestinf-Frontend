@@ -1,11 +1,52 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
+export const authTokenStorageKeys = {
+  doctor: "drsmart-doctor-access-token",
+  user: "drsmart-user-access-token",
+};
 
-async function request(path, options = {}) {
+function saveAccessToken(role, authResponse) {
+  if (!authResponse?.accessToken) {
+    throw new Error("Login response did not include an access token.");
+  }
+
+  window.localStorage.setItem(authTokenStorageKeys[role], JSON.stringify({
+    accessToken: authResponse.accessToken,
+    tokenType: authResponse.tokenType || "Bearer",
+    expiresIn: authResponse.expiresIn || "1h",
+  }));
+}
+
+export function clearAccessToken(role) {
+  window.localStorage.removeItem(authTokenStorageKeys[role]);
+}
+
+export function hasAccessToken(role) {
+  try {
+    return Boolean(JSON.parse(window.localStorage.getItem(authTokenStorageKeys[role]) || "null")?.accessToken);
+  } catch {
+    return false;
+  }
+}
+
+async function request(path, options = {}, authRole = null) {
   const url = `${API_BASE_URL}${path}`;
   const headers = {
     accept: "*/*",
     ...options.headers,
   };
+
+  if (authRole) {
+    let tokenData;
+    try {
+      tokenData = JSON.parse(window.localStorage.getItem(authTokenStorageKeys[authRole]) || "null");
+    } catch {
+      tokenData = null;
+    }
+    if (!tokenData?.accessToken) {
+      throw new Error("Please sign in again to continue.");
+    }
+    headers.Authorization = `${tokenData.tokenType || "Bearer"} ${tokenData.accessToken}`;
+  }
 
   if (options.body && !(options.body instanceof FormData) && typeof options.body === "object") {
     headers["Content-Type"] = "application/json";
@@ -75,6 +116,9 @@ export function loginDoctor(credentials) {
   return request("/dr/login", {
     method: "POST",
     body,
+  }).then((response) => {
+    saveAccessToken("doctor", response);
+    return response;
   });
 }
 
@@ -124,6 +168,9 @@ export function loginUser(credentials) {
   return request("/user/login", {
     method: "POST",
     body,
+  }).then((response) => {
+    saveAccessToken("user", response);
+    return response;
   });
 }
 
@@ -143,25 +190,25 @@ export function createUserBooking(bookingData) {
   });
 }
 
-export function findBookingsByPhone(patientPhone) {
-  return request(`/user/booking?patient_phone=${encodeURIComponent(patientPhone)}`, {
+export function findBookingsByPhone() {
+  return request("/user/booking", {
     method: "GET",
-  });
+  }, "user");
 }
 
-export function findBookingsByDoctorId(doctorId) {
-  return request(`/user/booking?doctor_id=${encodeURIComponent(doctorId)}`, {
+export function findBookingsByDoctorId() {
+  return request("/user/booking", {
     method: "GET",
-  });
+  }, "doctor");
 }
 
-export function findBookings(params = {}) {
-  const query = new URLSearchParams();
-  if (params.patient_phone) query.append("patient_phone", params.patient_phone);
-  if (params.doctor_id) query.append("doctor_id", params.doctor_id);
-  return request(`/user/booking?${query.toString()}`, {
+export function findBookings(role) {
+  if (role !== "doctor" && role !== "user") {
+    throw new Error("A doctor or user role is required to fetch bookings.");
+  }
+  return request("/user/booking", {
     method: "GET",
-  });
+  }, role);
 }
 
 export function addPatientProfile(profileData) {

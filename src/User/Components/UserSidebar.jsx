@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import ThemeToggle from "../../client/components/ThemeToggle";
 import { userProfileStorageKey } from "../data/profiles";
+import { clearAccessToken } from "../../api";
 import "./UserSidebar.css";
 
 export default function UserSidebar() {
@@ -16,6 +17,7 @@ export default function UserSidebar() {
 
   function handleSignOut() {
     window.localStorage.removeItem(userProfileStorageKey);
+    clearAccessToken("user");
     navigate("/home");
   }
 

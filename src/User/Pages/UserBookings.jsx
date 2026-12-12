@@ -24,19 +24,16 @@ export default function UserBookings() {
   const [checkedInIds, setCheckedInIds] = useState({});
 
   useEffect(() => {
-    let authPhone = "";
+    let hasUserProfile = false;
     try {
       const storedAuth = window.localStorage.getItem(userProfileStorageKey);
-      if (storedAuth) {
-        const parsedAuth = JSON.parse(storedAuth);
-        authPhone = parsedAuth.phone_number || parsedAuth.phone || "";
-      }
+      hasUserProfile = Boolean(storedAuth && JSON.parse(storedAuth)?.id);
     } catch {
-      authPhone = "";
+      hasUserProfile = false;
     }
 
-    if (authPhone) {
-      findBookingsByPhone(authPhone)
+    if (hasUserProfile) {
+      findBookingsByPhone()
         .then((data) => {
           const remoteList = Array.isArray(data)
             ? data

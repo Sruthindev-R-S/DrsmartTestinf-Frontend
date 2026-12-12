@@ -36,7 +36,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (doctor?.id) {
-      findBookingsByDoctorId(doctor.id)
+      findBookingsByDoctorId()
         .then((data) => {
           const list = Array.isArray(data) ? data : data?.bookings || data?.data || [];
           if (Array.isArray(list)) {

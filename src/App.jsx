@@ -11,6 +11,7 @@ import DrLogin from "./client/pages/DrLogin";
 // import UserLogin from "./User/Pages/UserLogin";
 // import { userProfileStorageKey } from "./User/data/profiles";
 import { doctorProfileStorageKey } from "./client/data/doctorProfile";
+import { hasAccessToken } from "./api";
 import "./client/styles/theme.css";
 import Home from "./Home";
 // import GuestBooking from "./client/pages/Guest.Booking";
@@ -20,7 +21,7 @@ function ProtectedRoute({ children, storageKey = doctorProfileStorageKey }) {
 
   try {
     const storedProfile = window.localStorage.getItem(storageKey);
-    isAuthenticated = Boolean(storedProfile && JSON.parse(storedProfile)?.id);
+    isAuthenticated = Boolean(storedProfile && JSON.parse(storedProfile)?.id && hasAccessToken("doctor"));
   } catch {
     isAuthenticated = false;
   }
