@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 84" role="img" aria-labelledby="title">
+  <title id="title">OpenHandStudio</title>
+  <rect x="3" y="3" width="78" height="78" rx="22" fill="#176b55" />
+  <path d="M25 47V31a4 4 0 0 1 8 0v10-19a4 4 0 0 1 8 0v19-14a4 4 0 0 1 8 0v16-10a4 4 0 0 1 8 0v17c0 9-7 16-16 16h-5c-7 0-13-4-16-10l-6-10a4 4 0 0 1 7-4l4 5" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" />
+  <text x="101" y="54" fill="#17352d" font-family="Arial, sans-serif" font-size="37" font-weight="700">OpenHandStudio</text>
+</svg>

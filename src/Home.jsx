@@ -1,301 +1,103 @@
-import { useState, useRef } from "react";
+import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import "./Home.css";
 
 export default function Home() {
   const navigate = useNavigate();
-  const [showProducts, setShowProducts] = useState(false);
-  // const [activeTab, setActiveTab] = useState("all");
-  const productsRef = useRef(null);
+  const visionRef = useRef(null);
+  const productRef = useRef(null);
 
-  function handleProductClick(e) {
-    if (e) e.preventDefault();
-    setShowProducts(true);
-    setTimeout(() => {
-      productsRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, 60);
-  }
-
-  function handleToggleProducts() {
-    setShowProducts((prev) => {
-      const next = !prev;
-      if (next) {
-        setTimeout(() => {
-          productsRef.current?.scrollIntoView({ behavior: "smooth" });
-        }, 60);
-      }
-      return next;
-    });
+  function scrollTo(ref) {
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
-    <div className="home-page">
+    <div className="openh-home" id="top">
       <Navbar
-        brandName="Dr Smart"
-        onProductClick={handleProductClick}
+        brandName="OpenHandStudio"
+        productLabel="Our Vision"
+        onProductClick={() => scrollTo(visionRef)}
       />
 
       <main>
-        <section className="home-hero-section">
-          <div className="home-hero-container">
-            <h1 className="hero-title">
-              Dr Smart <br />
-              <span className="hero-highlight">Clinic Booking &amp; Queue Management</span>
-            </h1>
+        <section className="openh-hero" aria-labelledby="hero-title">
+          <div className="openh-hero-pattern" aria-hidden="true" />
+          <div className="openh-hero-content">
+            <p className="openh-kicker">Independent technology studio</p>
+            <div className="openh-hero-brand">
+              <img src="/openhandstudio-mark.svg" alt="" />
+              <h1 id="hero-title">OpenHandStudio</h1>
+            </div>
+            <p className="openh-hero-copy">
+              We make thoughtful technology that helps essential services work better for everyone.
+            </p>
+            <button className="openh-text-action hero-action" type="button" onClick={() => scrollTo(productRef)}>
+              Explore Dr Smart
+              <span aria-hidden="true">&#8595;</span>
+            </button>
+          </div>
+          <div className="openh-hero-caption">Technology with people at its centre</div>
+        </section>
 
-            <div className="company-story-card">
-              <p className="company-main-text">
-                <strong>Dr Smart</strong> is a clinic booking and patient queue management product by <strong>OpenHandStudio</strong>. OpenHandStudio builds practical technology that makes everyday services easier to access and manage. Dr Smart helps clinics organize appointments, consultation sessions, and patient queues in one place.
+        <section className="openh-vision" id="vision" ref={visionRef} aria-labelledby="vision-title">
+          <div className="openh-section-label">
+            <span>01</span>
+            <span>Our vision</span>
+          </div>
+          <div className="openh-vision-copy">
+            <h2 id="vision-title">Make useful technology feel human.</h2>
+            <div className="openh-vision-detail">
+              <p>
+                OpenHandStudio is built on a simple belief: technology should make everyday life clearer, more accessible, and less complicated. We create practical digital products around real needs, with care for the people who depend on them.
               </p>
-
-              <blockquote className="company-quote-card">
-                <div className="quote-mark" aria-hidden="true">&ldquo;</div>
-                <p className="quote-text">
-                  <strong>Built by OpenHandStudio.</strong> Dr Smart brings clearer scheduling and smoother clinic visits to doctors and patients.
-                </p>
-              </blockquote>
+              <p>
+                Our vision is a world where good ideas become dependable tools: designed with purpose, made for people, and ready to make a meaningful difference.
+              </p>
             </div>
-
-            <div className="hero-buttons">
-              {/* Client booking CTA commented out
-              <button
-                type="button"
-                className="btn-primary-lg"
-                onClick={() => navigate("/guest-booking")}
-              >
-                Book an Appointment
-              </button>
-              */}
-              <button
-                type="button"
-                className="btn-secondary-lg btn-product-toggle"
-                onClick={handleToggleProducts}
-                aria-expanded={showProducts}
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-                  <line x1="8" y1="21" x2="16" y2="21" />
-                  <line x1="12" y1="17" x2="12" y2="21" />
-                </svg>
-                <span>{showProducts ? "Hide Products" : "Products"}</span>
-              </button>
-            </div>
+          </div>
+          <div className="openh-principles" aria-label="Studio principles">
+            <div className="openh-principle"><span>01</span><strong>Start with people</strong></div>
+            <div className="openh-principle"><span>02</span><strong>Solve real problems</strong></div>
+            <div className="openh-principle"><span>03</span><strong>Keep progress accessible</strong></div>
           </div>
         </section>
 
-        <section className="home-pillars">
-          <div className="pillars-container">
-            <div className="pillar-card">
-              <div className="pillar-icon" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="2" y1="12" x2="22" y2="12" />
-                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                </svg>
-              </div>
-              <h3>Accessible &amp; Useful</h3>
-              <p>Making advanced solutions simple, approachable, and truly beneficial for daily life.</p>
-            </div>
-
-            <div className="pillar-card">
-              <div className="pillar-icon" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                </svg>
-              </div>
-              <h3>Practical &amp; Affordable</h3>
-              <p>Designing cost-effective, dependable solutions focused on solving real-world challenges.</p>
-            </div>
-
-            <div className="pillar-card">
-              <div className="pillar-icon" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
-              </div>
-              <h3>Empowering Everyone</h3>
-              <p>Empowering people across all walks of life by removing traditional technological barriers.</p>
-            </div>
-
-            <div className="pillar-card">
-              <div className="pillar-icon" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                </svg>
-              </div>
-              <h3>Meaningful Innovations</h3>
-              <p>Turning visionary ideas into reliable possibilities that deliver tangible impact.</p>
-            </div>
+        <section className="openh-product" id="products" ref={productRef} aria-labelledby="product-title">
+          <div className="openh-product-index">
+            <span className="openh-section-label"><span>02</span><span>Our product</span></span>
+            <span className="openh-product-mark" aria-hidden="true">
+              <svg viewBox="0 0 56 56" fill="none">
+                <rect x="2" y="2" width="52" height="52" rx="15" fill="currentColor" />
+                <path d="M28 14v28M14 28h28" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
+              </svg>
+            </span>
+          </div>
+          <div className="openh-product-copy">
+            <p className="openh-product-byline">A healthcare product by OpenHandStudio</p>
+            <h2 id="product-title">Dr Smart</h2>
+            <p className="openh-product-description">
+              A clearer way for clinics to organize bookings, consultation sessions, and patient queues. Dr Smart brings doctors and patients into one simple flow, so more attention can stay where it belongs: on care.
+            </p>
+            <button className="openh-text-action product-action" type="button" onClick={() => navigate("/Dr/login")}>
+              Open the clinic portal
+              <span aria-hidden="true">&#8594;</span>
+            </button>
+          </div>
+          <div className="openh-product-meta">
+            <span>Designed for clinic teams</span>
+            <span>Built around better patient visits</span>
           </div>
         </section>
-
-        {showProducts && (
-          <section id="products" ref={productsRef} className="home-section-products animate-appear">
-            <div className="section-container">
-              <div className="section-header">
-                <div className="section-header-top">
-                  <span className="product-category-pill">Our Products</span>
-                  <button
-                    type="button"
-                    className="btn-close-products"
-                    onClick={() => setShowProducts(false)}
-                    aria-label="Close products section"
-                  >
-                    &times; Close
-                  </button>
-                </div>
-                <h2>Healthcare &amp; Scheduling Technology</h2>
-                <p>
-                  {/* Specialized, accessible solutions divided into two focused product divisions. */}
-                  Specialized, accessible queue management technology for doctors and clinics.
-                </p>
-
-                {/* Product filter tabs commented out — only Doctor Queue Manager product is active
-                <div className="product-tab-bar" role="tablist" aria-label="Product categories">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === "all"}
-                    className={`product-tab-btn ${activeTab === "all" ? "active" : ""}`}
-                    onClick={() => setActiveTab("all")}
-                  >
-                    All Products
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === "appointments"}
-                    className={`product-tab-btn ${activeTab === "appointments" ? "active" : ""}`}
-                    onClick={() => setActiveTab("appointments")}
-                  >
-                    Dr Appointments
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === "booking-systems"}
-                    className={`product-tab-btn ${activeTab === "booking-systems" ? "active" : ""}`}
-                    onClick={() => setActiveTab("booking-systems")}
-                  >
-                    Booking Systems
-                  </button>
-                </div>
-                */}
-              </div>
-
-              <div className="products-split-grid">
-                {/* Client appointment product commented out
-                {(activeTab === "all" || activeTab === "appointments") && (
-                  <div className="product-division-card product-division-appointments">
-                    <div className="division-header">
-                      <div className="division-badge-wrap">
-                        <span className="division-badge">Part 1</span>
-                        <span className="division-tag">Doctor Consultations</span>
-                      </div>
-                      <div className="division-icon-badge" aria-hidden="true">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                          <circle cx="12" cy="7" r="4" />
-                          <path d="M19 8v6M22 11h-6" />
-                        </svg>
-                      </div>
-                    </div>
-
-                    <h3 className="division-title">Dr Appointments</h3>
-                    <p className="division-short-desc">Fast, direct doctor consultation scheduling.</p>
-
-                    <ul className="division-quick-list">
-                      <li>
-                        <span className="quick-check" aria-hidden="true">✓</span>
-                        <span>Verified doctor directory &amp; specialties</span>
-                      </li>
-                      <li>
-                        <span className="quick-check" aria-hidden="true">✓</span>
-                        <span>Instant consultation token reservation</span>
-                      </li>
-                      <li>
-                        <span className="quick-check" aria-hidden="true">✓</span>
-                        <span>Digital prescription &amp; visit records</span>
-                      </li>
-                    </ul>
-
-                    <div className="division-footer">
-                      <button
-                        type="button"
-                        className="btn-primary-lg division-cta-btn"
-                        onClick={() => navigate("/guest-booking")}
-                      >
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                          <line x1="16" y1="2" x2="16" y2="6" />
-                          <line x1="8" y1="2" x2="8" y2="6" />
-                          <line x1="3" y1="10" x2="21" y2="10" />
-                        </svg>
-                        <span>Explore</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-                */}
-
-                <div className="product-division-card product-division-booking">
-                  <div className="division-header">
-                    <div className="division-badge-wrap">
-                      {/* <span className="division-badge">Part 2</span> */}
-                      <span className="division-tag">Smart Infrastructure</span>
-                    </div>
-                    <div className="division-icon-badge booking-icon-badge" aria-hidden="true">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-                        <line x1="8" y1="21" x2="16" y2="21" />
-                        <line x1="12" y1="17" x2="12" y2="21" />
-                        <polyline points="7 9 10 12 17 6" />
-                      </svg>
-                    </div>
-                  </div>
-
-                  <h3 className="division-title">Doctor Queue Manager</h3>
-                  <p className="division-short-desc">Intelligent queue &amp; clinic token automation.</p>
-
-                  <ul className="division-quick-list">
-                    <li>
-                      <span className="quick-check" aria-hidden="true">✓</span>
-                      <span>Live virtual queue &amp; token tracking</span>
-                    </li>
-                    <li>
-                      <span className="quick-check" aria-hidden="true">✓</span>
-                      <span>Automated clinic patient calling</span>
-                    </li>
-                    <li>
-                      <span className="quick-check" aria-hidden="true">✓</span>
-                      <span>Wait-time reduction &amp; walk-in flow</span>
-                    </li>
-                  </ul>
-
-                  <div className="division-footer">
-                    <button
-                      type="button"
-                      className="btn-secondary-lg division-cta-btn"
-                      onClick={() => navigate("/Dr/login")}
-                    >
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-                        <polyline points="10 17 15 12 10 7" />
-                        <line x1="15" y1="12" x2="3" y2="12" />
-                      </svg>
-                      <span>Explore</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
       </main>
+
+      <footer className="openh-footer">
+        <a className="openh-footer-brand" href="#top" onClick={(event) => { event.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+          OpenHandStudio
+        </a>
+        <p>Dr Smart is a product of OpenHandStudio.</p>
+        <span>&copy; OpenHandStudio</span>
+      </footer>
     </div>
   );
 }

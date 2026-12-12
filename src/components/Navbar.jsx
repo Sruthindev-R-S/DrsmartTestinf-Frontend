@@ -5,7 +5,7 @@ import "./Navbar.css";
 
 export default function Navbar({
   logo = null,
-  brandName = "Dr Smart",
+  brandName = "OpenHandStudio",
   homeUrl = "/home",
   productLabel = "Products",
   // bookingLabel = "Book a appoinment",
@@ -89,7 +89,7 @@ export default function Navbar({
             ) : (
               <div className="navbar-company-logo-wrap">
                 <img
-                  src="/dr-smart-logo.svg"
+                  src="/openhandstudio-logo.svg"
                   alt={brandName}
                   className="navbar-company-logo-img"
                 />
