@@ -156,7 +156,7 @@ export default function QueuePage() {
           <div className="doctor-portal-container">
             <div className="doctor-header-row">
               <div>
-                <div className="doctor-badge">Noble Edge · Queue System</div>
+                <div className="doctor-badge">Dr Smart · Queue System</div>
                 <h1 className="doctor-page-title">
                   Live <span className="doctor-title-highlight">Queue Manager</span>
                 </h1>

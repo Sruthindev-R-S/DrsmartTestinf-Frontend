@@ -495,7 +495,7 @@ export default function BookingPage() {
         <section className="user-booking-hero">
           <div className="user-booking-container">
             <div className="user-booking-header">
-              <div className="user-booking-badge">Noble Edge &bull; Patient Portal</div>
+              <div className="user-booking-badge">Dr Smart &bull; Patient Portal</div>
               <h1 className="user-booking-title">
                 Book a <span className="user-booking-highlight">Doctor Appointment</span>
               </h1>

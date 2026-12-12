@@ -132,12 +132,12 @@ export default function DrAdd() {
       <main className="dr-login-hero">
         <div className="dr-login-container">
           <div className="dr-login-header">
-            <div className="dr-badge">Noble Edge · Clinic Network</div>
+            <div className="dr-badge">Dr Smart · Clinic Network</div>
             <h1 className="dr-login-title">
               Doctor & Clinic <span className="dr-title-highlight">Registration</span>
             </h1>
             <p className="dr-login-subtitle">
-              Join the Noble Edge clinical system. Create your provider profile, set consultation slots, and manage appointments.
+              Join Dr Smart. Create your provider profile, set consultation slots, and manage appointments.
             </p>
           </div>
 

@@ -61,7 +61,7 @@ export default function UserLogin() {
           <div className="user-auth-header">
             <div className="user-auth-badge">Patient &amp; Family Portal</div>
             <h1 className="user-auth-title">
-              Welcome to <span className="user-auth-highlight">Noble Edge</span>
+              Welcome to <span className="user-auth-highlight">Dr Smart</span>
             </h1>
             <p className="user-auth-subtitle">
               Sign in to manage doctor appointments, check live token status, and access family medical history.

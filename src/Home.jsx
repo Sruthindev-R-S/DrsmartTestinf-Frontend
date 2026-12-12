@@ -32,7 +32,7 @@ export default function Home() {
   return (
     <div className="home-page">
       <Navbar
-        brandName="Noble Edge"
+        brandName="Dr Smart"
         onProductClick={handleProductClick}
       />
 
@@ -40,19 +40,19 @@ export default function Home() {
         <section className="home-hero-section">
           <div className="home-hero-container">
             <h1 className="hero-title">
-              Bridging the Gap Between <br />
-              <span className="hero-highlight">Advanced Technology &amp; Everyday Life</span>
+              Dr Smart <br />
+              <span className="hero-highlight">Clinic Booking &amp; Queue Management</span>
             </h1>
 
             <div className="company-story-card">
               <p className="company-main-text">
-                <strong>Noble Edge</strong> is a technology-driven company founded with a simple vision: to make technology accessible and useful to everyone. Our aim is to bridge the gap between advanced technology and everyday life by developing innovative, practical, and affordable solutions that address real-world challenges. We believe technology should not be limited to a few but should empower people from all walks of life.
+                <strong>Dr Smart</strong> is a clinic booking and patient queue management product by <strong>OpenHandStudio</strong>. OpenHandStudio builds practical technology that makes everyday services easier to access and manage. Dr Smart helps clinics organize appointments, consultation sessions, and patient queues in one place.
               </p>
 
               <blockquote className="company-quote-card">
                 <div className="quote-mark" aria-hidden="true">&ldquo;</div>
                 <p className="quote-text">
-                  <strong>We don&apos;t just build technology; we build possibilities.</strong> Join us as we turn ideas into meaningful innovations and make technology work for everyone.
+                  <strong>Built by OpenHandStudio.</strong> Dr Smart brings clearer scheduling and smoother clinic visits to doctors and patients.
                 </p>
               </blockquote>
             </div>

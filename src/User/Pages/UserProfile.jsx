@@ -183,7 +183,7 @@ export default function UserProfile() {
         <section className="user-portal-hero">
           <div className="user-portal-container">
             <div className="user-portal-header">
-              <div className="user-portal-badge">Noble Edge &bull; Family Registry</div>
+              <div className="user-portal-badge">Dr Smart &bull; Family Registry</div>
               <h1 className="user-portal-title">
                 Patient &amp; <span className="user-portal-highlight">Family Profiles</span>
               </h1>

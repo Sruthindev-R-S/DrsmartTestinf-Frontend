@@ -90,7 +90,7 @@ export default function Dashboard() {
           <div className="doctor-portal-container">
             <div className="doctor-header-row">
               <div>
-                <div className="doctor-badge">Noble Edge · Clinic Portal</div>
+                <div className="doctor-badge">Dr Smart · Clinic Portal</div>
                 <h1 className="doctor-page-title">
                   Good day, <span className="doctor-title-highlight">{(doctor.name || "Doctor").replace(/^Dr\.\s*/i, "Dr. ")}</span>
                 </h1>

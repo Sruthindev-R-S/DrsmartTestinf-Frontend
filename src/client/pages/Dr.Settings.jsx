@@ -71,7 +71,7 @@ export default function SettingsDr() {
           <div className="doctor-portal-container">
             <div className="doctor-header-row">
               <div>
-                <div className="doctor-badge">Noble Edge · Clinic Configuration</div>
+                <div className="doctor-badge">Dr Smart · Clinic Configuration</div>
                 <h1 className="doctor-page-title">
                   Doctor & <span className="doctor-title-highlight">Clinic Settings</span>
                 </h1>

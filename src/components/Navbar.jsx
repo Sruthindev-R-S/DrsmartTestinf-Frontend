@@ -1,12 +1,11 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import ThemeToggle from "../client/components/ThemeToggle";
-import defaultLogo from "../assets/logo.png";
 import "./Navbar.css";
 
 export default function Navbar({
   logo = null,
-  brandName = "Noble Edge",
+  brandName = "Dr Smart",
   homeUrl = "/home",
   productLabel = "Products",
   // bookingLabel = "Book a appoinment",
@@ -90,7 +89,7 @@ export default function Navbar({
             ) : (
               <div className="navbar-company-logo-wrap">
                 <img
-                  src={defaultLogo}
+                  src="/dr-smart-logo.svg"
                   alt={brandName}
                   className="navbar-company-logo-img"
                 />

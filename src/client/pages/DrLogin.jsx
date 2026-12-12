@@ -198,7 +198,7 @@ export default function DrLogin() {
               <span className="dr-title-highlight">Queue Management</span>
             </h1>
             <p className="dr-login-subtitle">
-              Sign in to manage real-time queues and active consultations, or register a new clinic with Noble Edge.
+              Sign in to manage real-time queues and active consultations, or register your clinic with Dr Smart.
             </p>
 
             <div className="dr-tab-bar" role="tablist" aria-label="Doctor access tabs">
@@ -396,7 +396,7 @@ export default function DrLogin() {
               <div className="dr-register-form-wrapper">
                 <div className="dr-form-intro">
                   <h3>Doctor &amp; Clinic Registration</h3>
-                  <p>Join the Noble Edge network and automate your patient queuing workflow.</p>
+                  <p>Join Dr Smart and manage your patient booking workflow.</p>
                 </div>
 
                 {regError && (

@@ -28,15 +28,15 @@ export default function Sidebar() {
         tabIndex={0}
       >
         <img
-          src="/logo.png"
-          alt="Noble Edge Logo"
+          src="/dr-smart-logo.svg"
+          alt="Dr Smart"
           className="sidebar-brand-logo"
           onError={(e) => {
             e.currentTarget.style.display = "none";
           }}
         />
         <div className="sidebar-brand-text">
-          <div className="sidebar-brand-name">Noble Edge</div>
+          <div className="sidebar-brand-name">Dr Smart</div>
           <div className="sidebar-brand-tag">Doctor & Clinic Portal</div>
         </div>
       </div>

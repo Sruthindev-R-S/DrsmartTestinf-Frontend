@@ -83,7 +83,7 @@ export default function UserRegistration() {
               Create an <span className="user-auth-highlight">Account</span>
             </h1>
             <p className="user-auth-subtitle">
-              Join Noble Edge to book appointments easily for you and your family members.
+              Join Dr Smart to book appointments easily for you and your family members.
             </p>
 
             <div className="user-tab-bar" role="tablist" aria-label="Account access">

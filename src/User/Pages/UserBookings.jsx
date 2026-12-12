@@ -74,7 +74,7 @@ export default function UserBookings() {
         <section className="user-portal-hero">
           <div className="user-portal-container">
             <div className="user-portal-header">
-              <div className="user-portal-badge">Noble Edge &bull; Consultations</div>
+              <div className="user-portal-badge">Dr Smart &bull; Consultations</div>
               <h1 className="user-portal-title">
                 Your <span className="user-portal-highlight">Doctor Appointments</span>
               </h1>
