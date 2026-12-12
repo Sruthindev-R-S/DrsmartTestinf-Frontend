@@ -300,24 +300,21 @@ export default function GuestBooking() {
     setIsSubmitting(true);
 
     try {
-      let createdBooking = null;
-      try {
-        const response = await createGuestBooking({
-          patient_name: name,
-          doctor_name: doctor.name,
-          doctor_id: String(doctor.id),
-          patient_age: age,
-          booking_date: bookingDate,
-          booking_time: selectedSlot,
-          patient_phone: phone,
-        });
-        createdBooking = response?.booking || response;
-      } catch {
+      const response = await createGuestBooking({
+        patient_name: name,
+        doctor_name: doctor.name,
+        doctor_id: String(doctor.id),
+        patient_age: age,
+        booking_date: bookingDate,
+        booking_time: selectedSlot,
+        patient_phone: phone,
+      });
+      const createdBooking = response?.booking || response;
+      if (createdBooking?.token_number === undefined || createdBooking?.token_number === null) {
+        throw new Error("Booking response did not include a queue token.");
       }
 
-      const assignedTokenNumber = createdBooking?.token_number !== undefined && createdBooking?.token_number !== null
-        ? createdBooking.token_number
-        : 1;
+      const assignedTokenNumber = createdBooking.token_number;
 
       const bookingData = {
         id: createdBooking?.id ? `guest-${createdBooking.id}` : `guest-${Date.now()}`,

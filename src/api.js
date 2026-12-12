@@ -13,6 +13,10 @@ async function request(path, options = {}) {
   }
 
   const response = await fetch(url, { ...options, headers });
+  const serverTiming = response.headers.get("Server-Timing");
+  if (import.meta.env.DEV && serverTiming) {
+    console.debug(`[API timing] ${options.method || "GET"} ${path}: ${serverTiming}`);
+  }
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
@@ -42,6 +46,7 @@ export function registerDoctor(doctorData) {
       available_days: Array.isArray(doctorData.available_days)
         ? doctorData.available_days
         : doctorData.workingDays || [],
+      count: Number(doctorData.count),
       consultation_time: Array.isArray(doctorData.consultation_time)
         ? doctorData.consultation_time.join(", ")
         : doctorData.consultation_time || doctorData.times?.join(", ") || "",

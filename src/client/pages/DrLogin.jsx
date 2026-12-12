@@ -31,6 +31,7 @@ export default function DrLogin() {
   const [regQualifications, setRegQualifications] = useState(["MBBS, MD"]);
   const [regWorkingDays, setRegWorkingDays] = useState(["Monday", "Tuesday", "Wednesday", "Friday"]);
   const [regTimes, setRegTimes] = useState(["10:00 AM - 02:00 PM"]);
+  const [regDailyPatientCount, setRegDailyPatientCount] = useState("");
   const [regStatus, setRegStatus] = useState("");
   const [regError, setRegError] = useState("");
   const [isRegistering, setIsRegistering] = useState(false);
@@ -62,9 +63,7 @@ export default function DrLogin() {
 
       const doctor = response.doctor || response.user || response;
       if (doctor.verified === false) {
-        setVerifyEmail(doctor.email || email);
-        setShowVerifyModal(true);
-        setLoginStatus("Account not verified yet. Please enter the OTP sent to your email.");
+        setLoginError("Email not verified. Complete email verification during registration before signing in.");
         return;
       }
 
@@ -173,6 +172,7 @@ export default function DrLogin() {
         medical_qualifications: cleanQualifications,
         available_days: regWorkingDays,
         consultation_time: cleanTimes.join(", "),
+        count: Number(regDailyPatientCount),
       });
 
       setRegStatus(response.message || "Registration successful! Enter the OTP sent to your email to verify.");
@@ -282,7 +282,7 @@ export default function DrLogin() {
                     className="dr-submit-btn"
                     disabled={isVerifying}
                   >
-                    {isVerifying ? "Verifying..." : "Verify & Sign In"}
+                    {isVerifying ? "Verifying..." : "Verify Email & Sign In"}
                   </button>
 
                   <div className="dr-card-footer">
@@ -545,6 +545,22 @@ export default function DrLogin() {
                         );
                       })}
                     </div>
+                  </div>
+
+                  <div className="dr-form-group">
+                    <label htmlFor="reg-daily-patient-count">
+                      Daily Patient Limit <span style={{ color: "#dc2626" }}>*</span>
+                    </label>
+                    <input
+                      id="reg-daily-patient-count"
+                      type="number"
+                      min="1"
+                      step="1"
+                      placeholder="e.g. 25"
+                      value={regDailyPatientCount}
+                      onChange={(e) => setRegDailyPatientCount(e.target.value)}
+                      required
+                    />
                   </div>
 
                   <div className="dr-form-group">

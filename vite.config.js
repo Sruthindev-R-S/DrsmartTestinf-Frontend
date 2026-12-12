@@ -14,16 +14,16 @@ export default defineConfig(({ mode }) => {
     server: {
       proxy: {
         '/api': {
-          target: env.VITE_API_SERVER_URL || 'http://localhost:3000',
+          target: env.VITE_API_SERVER_URL || 'https://drsmarttesting.onrender.com',
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/api/, ''),
         },
         '/users': {
-          target: env.VITE_API_SERVER_URL || 'http://localhost:3000',
+          target: env.VITE_API_SERVER_URL || 'https://drsmarttesting.onrender.com',
           changeOrigin: true,
         },
         '/client': {
-          target: env.VITE_API_SERVER_URL || 'http://localhost:3000',
+          target: env.VITE_API_SERVER_URL || 'https://drsmarttesting.onrender.com',
           changeOrigin: true,
         },
       },

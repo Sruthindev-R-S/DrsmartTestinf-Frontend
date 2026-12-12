@@ -15,6 +15,7 @@ const initialForm = {
   qualifications: ["MBBS, MD"],
   times: ["09:00 - 12:00"],
   wdates: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+  dailyPatientCount: "",
 };
 
 export default function DrAdd() {
@@ -83,6 +84,7 @@ export default function DrAdd() {
         medical_qualifications: formData.qualifications.filter(Boolean),
         available_days: formData.wdates,
         consultation_time: formData.times.filter(Boolean).join(", "),
+        count: Number(formData.dailyPatientCount),
       });
 
       setStatus(response.message || "Verification email sent successfully! Please enter the OTP sent to your email.");
@@ -344,6 +346,23 @@ export default function DrAdd() {
                   >
                     + Add Time Slot
                   </button>
+                </div>
+
+                <div className="dr-form-group">
+                  <label htmlFor="reg-daily-patient-count">
+                    Daily Patient Limit <span style={{ color: "#dc2626" }}>*</span>
+                  </label>
+                  <input
+                    id="reg-daily-patient-count"
+                    name="dailyPatientCount"
+                    type="number"
+                    min="1"
+                    step="1"
+                    placeholder="e.g. 25"
+                    value={formData.dailyPatientCount}
+                    onChange={handleChange}
+                    required
+                  />
                 </div>
 
                 <div className="dr-form-group">

@@ -406,24 +406,21 @@ export default function BookingPage() {
     setIsBooking(true);
 
     try {
-      let createdBooking = null;
-      try {
-        const response = await createUserBooking({
-          patient_name: finalName,
-          doctor_name: selectedDoctor.name,
-          doctor_id: String(selectedDoctor.id),
-          patient_age: finalAge,
-          booking_date: bookingDate,
-          booking_time: selectedSlot,
-          patient_phone: finalPhone,
-        });
-        createdBooking = response?.booking || response;
-      } catch {
+      const response = await createUserBooking({
+        patient_name: finalName,
+        doctor_name: selectedDoctor.name,
+        doctor_id: String(selectedDoctor.id),
+        patient_age: finalAge,
+        booking_date: bookingDate,
+        booking_time: selectedSlot,
+        patient_phone: finalPhone,
+      });
+      const createdBooking = response?.booking || response;
+      if (createdBooking?.token_number === undefined || createdBooking?.token_number === null) {
+        throw new Error("Booking response did not include a queue token.");
       }
 
-      const assignedTokenNumber = createdBooking?.token_number !== undefined && createdBooking?.token_number !== null
-        ? createdBooking.token_number
-        : 1;
+      const assignedTokenNumber = createdBooking.token_number;
 
       const bookingRecord = {
         id: createdBooking?.id ? `booking-${createdBooking.id}` : `booking-${Date.now()}`,

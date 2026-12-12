@@ -23,6 +23,13 @@ Description:
 Headers:
   Content-Type: application/json
 
+Timing Diagnostics:
+  Successful responses include a Server-Timing header with durations in milliseconds
+  for duplicate-doctor-lookup, password-hashing, doctor-insert,
+  OTP-generation-and-hashing, OTP-insert, verification-email-send, and total.
+  The same stage durations are written to the server logs. Timings vary with
+  database connection warmness and SMTP response time.
+
 Request Body Fields:
   - name (string, required): Full name of the doctor
   - email (string, required): Unique email address
@@ -31,6 +38,7 @@ Request Body Fields:
   - medical_qualifications (array of strings, optional): List of doctor's qualifications (fallback: medical_qualification)
   - available_days (array of strings, required): Days available for consultation
   - consultation_time (string, optional): Time window for consultations (fallback: conslutation_time)
+  - count (number, required): Maximum booking capacity; must be a positive integer
 
 Example Request Body:
 {
@@ -40,7 +48,8 @@ Example Request Body:
   "phone_number": "+1234567890",
   "medical_qualifications": ["MBBS", "MD - Cardiology"],
   "available_days": ["Monday", "Wednesday", "Friday"],
-  "consultation_time": "10:00 AM - 02:00 PM"
+  "consultation_time": "10:00 AM - 02:00 PM",
+  "count": 10
 }
 
 Responses:
@@ -225,7 +234,8 @@ Endpoint: POST /guest/guest-booking
 File: src/routes/guest.booking.ts
 Description:
   Creates an appointment booking for a guest patient with a doctor without
-  requiring an authenticated patient account.
+  requiring an authenticated patient account. Automatically generates a sequential
+  daily token number (`token_number`) for the doctor.
 
 Headers:
   Content-Type: application/json
@@ -265,7 +275,8 @@ Responses:
         "patient_age": 42,
         "booking_time": "11:00 AM",
         "patient_phone": "9495610501",
-        "doctor_id": "1"
+        "doctor_id": "1",
+        "token_number": 1
       }
     }
 
@@ -404,7 +415,8 @@ Endpoint: POST /user/booking
 File: src/routes/booking.user.ts
 Description:
   Creates an appointment booking for a registered user or a patient profile
-  under the user account.
+  under the user account. Automatically generates a sequential daily token number
+  (`token_number`) for the doctor.
 
 Headers:
   Content-Type: application/json
@@ -444,7 +456,8 @@ Responses:
         "patient_age": 10,
         "booking_time": "10:00 AM",
         "patient_phone": "9876543211",
-        "doctor_id": "1"
+        "doctor_id": "1",
+        "token_number": 1
       }
     }
 
@@ -460,18 +473,22 @@ Responses:
 
 
 --------------------------------------------------------------------------------
-9. FIND BOOKINGS BY PATIENT PHONE
+9. FIND BOOKINGS BY PATIENT PHONE OR DOCTOR ID
 --------------------------------------------------------------------------------
 Endpoint: GET /user/booking
 File: src/routes/booking.find.ts
 Description:
-  Retrieves all appointments/bookings associated with a patient's phone number.
+  Retrieves all appointments/bookings associated with a patient's phone number
+  or a doctor's ID. Returns all booking fields including the assigned `token_number`.
 
 Query Parameters:
-  - patient_phone (string, required): Phone number of the patient
+  - patient_phone (string, optional): Phone number of the patient
+  - doctor_id (string, optional): Doctor ID
 
 Example Request:
   GET /user/booking?patient_phone=9876543211
+  OR
+  GET /user/booking?doctor_id=1
 
 Responses:
   - 200 OK
@@ -485,13 +502,14 @@ Responses:
         "patient_age": 10,
         "booking_time": "10:00 AM",
         "patient_phone": "9876543211",
-        "doctor_id": "1"
+        "doctor_id": "1",
+        "token_number": 1
       }
     ]
 
-  - 400 Bad Request (Missing patient_phone query parameter)
+  - 400 Bad Request (Missing patient_phone or doctor_id query parameter)
     {
-      "message": "Missing required field: patient_phone"
+      "message": "Missing required query parameter: patient_phone or doctor_id"
     }
 
   - 500 Internal Server Error
