@@ -105,6 +105,17 @@ export function verifyDoctorEmail(data) {
   });
 }
 
+export function getDoctorProfile() {
+  return request("/dr/profile", { method: "GET" }, "doctor");
+}
+
+export function updateDoctorProfile(profileChanges) {
+  return request("/dr/profile", {
+    method: "PATCH",
+    body: profileChanges,
+  }, "doctor");
+}
+
 export function loginDoctor(credentials) {
   const body = {
     email: credentials.email,

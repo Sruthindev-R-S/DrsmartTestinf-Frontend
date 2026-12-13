@@ -19,6 +19,8 @@ export function normalizeDoctorProfile(profile = {}) {
     ? profile.sessionTimes
     : Array.isArray(profile.session_times) && profile.session_times.length > 0
     ? profile.session_times
+    : Array.isArray(profile.consultation_time)
+    ? profile.consultation_time
     : profile.consultation_time
     ? [profile.consultation_time]
     : [];
@@ -28,14 +30,19 @@ export function normalizeDoctorProfile(profile = {}) {
     name: profile.name || "",
     email: profile.email || "",
     phoneNumber: profile.phone_number || profile.phoneNumber || profile.phone || "",
+    specialty: profile.specialty || "",
     profileUrl: profile.profile_url || profile.profileUrl || profile.image || "",
     image: profile.profile_url || profile.profileUrl || profile.image || "",
-    bookingNumber: profile.bookingNumber || (profile.id ? `DR-${String(profile.id).padStart(5, "0")}` : ""),
+    bookingNumber: profile.bookingNumber || profile.clinic_reference || profile.clinicReference || profile.clinic_ref || (profile.id ? `DR-${String(profile.id).padStart(5, "0")}` : ""),
     qualifications,
     medical_qualifications: Array.isArray(profile.medical_qualifications) ? profile.medical_qualifications : (qualifications ? qualifications.split(", ") : []),
     consultation_time: profile.consultation_time || sessionTimes.join(", ") || "",
     sessionTimes,
-    leaveDates: Array.isArray(profile.leaveDates) ? profile.leaveDates : [],
+    leaveDates: Array.isArray(profile.leave_dates)
+      ? profile.leave_dates
+      : Array.isArray(profile.leaveDates)
+      ? profile.leaveDates
+      : [],
     workingDays,
     verified: Boolean(profile.verified),
   };
