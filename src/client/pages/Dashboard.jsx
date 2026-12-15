@@ -5,6 +5,7 @@ import { findBookingsByDoctorId } from "../../api";
 import Sidebar from "../components/Sidebar";
 import "../styles/DoctorPortal.css";
 
+import { formatDateDisplay } from "../../utils/dateFormat";
 function getBookingDate(booking) {
   return booking.booking_date || booking.bookingDate || "";
 }
@@ -109,7 +110,7 @@ export default function Dashboard() {
                   >
                     <option value="all">All dates</option>
                     {dateOptions.map((date) => (
-                      <option value={date} key={date}>{date}</option>
+                      <option value={date} key={date}>{formatDateDisplay(date)}</option>
                     ))}
                   </select>
                 </label>
@@ -173,7 +174,7 @@ export default function Dashboard() {
                           <strong>{booking.profile?.name || booking.patient_name || booking.name || "Patient"}</strong>
                           <span className="bookings-patient-phone">{booking.patient_phone || booking.phone_number || ""}</span>
                         </td>
-                        <td>{getBookingDate(booking) || "Date not set"}</td>
+                        <td>{formatDateDisplay(getBookingDate(booking)) || "Date not set"}</td>
                         <td>{getBookingTime(booking)}</td>
                         <td><span className={`doc-status-chip ${status.toLowerCase() === "arrived" ? "arrived" : "booked"}`}>{status}</span></td>
                       </tr>

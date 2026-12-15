@@ -4,6 +4,7 @@ import { getStoredDoctorProfile, normalizeDoctorProfile, saveDoctorProfile } fro
 import { getDoctorProfile, updateDoctorProfile, verifyDoctorEmail } from "../../api";
 import "../styles/DoctorPortal.css";
 
+import { formatDateDisplay } from "../../utils/dateFormat";
 const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 function profileToForm(profile) {
@@ -309,7 +310,7 @@ export default function SettingsDr() {
                 <div className="slot-inputs-list">
                   {form.leaveDates.map((leaveDate, index) => (
                     <div className="slot-input-row" key={`leave-${index}`}>
-                      <input type="date" aria-label={`Leave date ${index + 1}`} value={leaveDate} onChange={(event) => updateList("leaveDates", index, event.target.value)} readOnly={!isEditing} />
+                      <div><input type="date" aria-label={`Leave date ${index + 1}`} value={leaveDate} onChange={(event) => updateList("leaveDates", index, event.target.value)} readOnly={!isEditing} />{leaveDate && <span style={{ display: "block", marginTop: "6px", color: "#64748b", fontSize: "0.78rem" }}>Formatted: {formatDateDisplay(leaveDate)}</span>}</div>
                       {isEditing && form.leaveDates.length > 1 && <button className="btn-remove-slot" type="button" onClick={() => setForm((current) => ({ ...current, leaveDates: current.leaveDates.filter((_, itemIndex) => itemIndex !== index) }))}>Remove</button>}
                     </div>
                   ))}

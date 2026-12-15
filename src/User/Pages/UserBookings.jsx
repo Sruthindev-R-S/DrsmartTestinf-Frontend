@@ -5,6 +5,7 @@ import { bookingsStorageKey, userProfileStorageKey } from "../data/profiles";
 import { findBookingsByPhone } from "../../api";
 import "./UserPortal.css";
 
+import { formatDateDisplay } from "../../utils/dateFormat";
 export default function UserBookings() {
   const navigate = useNavigate();
   const [bookings, setBookings] = useState(() => {
@@ -145,7 +146,7 @@ export default function UserBookings() {
                           </svg>
                           <span>
                             <strong>Date:</strong>{" "}
-                            {bookingDate}
+                            {formatDateDisplay(bookingDate)}
                           </span>
                         </div>
 

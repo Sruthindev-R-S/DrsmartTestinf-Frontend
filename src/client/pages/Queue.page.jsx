@@ -5,6 +5,7 @@ import { findBookingsByDoctorId } from "../../api";
 import Sidebar from "../components/Sidebar";
 import "../styles/DoctorPortal.css";
 
+import { formatDateDisplay } from "../../utils/dateFormat";
 const sessions = [
   { key: "morning", label: "9A - 12P" },
   { key: "afternoon", label: "3P - 5P" },
@@ -294,7 +295,7 @@ export default function QueuePage() {
                         <strong style={{ color: "inherit", fontWeight: 700 }}>{patient.name}</strong>
                         {patient.date && (
                           <span style={{ display: "block", fontSize: "0.78rem", color: "#64748b", marginTop: "2px" }}>
-                            Date: {patient.date}
+                            Date: {formatDateDisplay(patient.date)}
                           </span>
                         )}
                       </td>

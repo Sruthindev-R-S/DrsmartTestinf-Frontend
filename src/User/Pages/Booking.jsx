@@ -6,6 +6,7 @@ import { getStoredDoctorProfile } from "../../client/data/doctorProfile";
 import { findDoctorByPhone, createUserBooking, findProfilesByOwnerEmail } from "../../api";
 import "./UserBooking.css";
 
+import { formatDateDisplay } from "../../utils/dateFormat";
 const weekdaysList = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 function getTodayDateString() {
@@ -59,7 +60,7 @@ function getUpcomingDates(workingDays, count = 5) {
       const month = String(candidate.getMonth() + 1).padStart(2, "0");
       const day = String(candidate.getDate()).padStart(2, "0");
       const dateStr = `${year}-${month}-${day}`;
-      const label = i === 0 ? "Today" : i === 1 ? "Tomorrow" : `${dayName.slice(0, 3)}, ${candidate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
+      const label = i === 0 ? "Today" : i === 1 ? "Tomorrow" : `${dayName.slice(0, 3)}, ${formatDateDisplay(dateStr)}`;
       list.push({ dateStr, dayName, label });
     }
   }
@@ -67,19 +68,7 @@ function getUpcomingDates(workingDays, count = 5) {
 }
 
 function formatDisplayDate(dateStr) {
-  if (!dateStr) return "";
-  try {
-    const [y, m, d] = dateStr.split("-").map(Number);
-    const date = new Date(y, m - 1, d);
-    return date.toLocaleDateString("en-US", {
-      weekday: "short",
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  } catch {
-    return dateStr;
-  }
+  return formatDateDisplay(dateStr);
 }
 
 function getNextDateForWeekday(day) {
