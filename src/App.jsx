@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import Dashboard from "./client/pages/Dashboard";
+import DoctorSubscription from "./client/pages/DoctorSubscription";
 import QueuePage from "./client/pages/Queue.page";
 import SettingsDr from "./client/pages/Dr.Settings";
 // import BookingPage from "./User/Pages/Booking";
@@ -35,6 +36,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/Dr/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+        <Route path="/Dr/subscription" element={<ProtectedRoute><DoctorSubscription /></ProtectedRoute>} />
         <Route path="/Dr/queue" element={<ProtectedRoute><QueuePage /></ProtectedRoute>} />
         <Route path="/Dr/settings" element={<ProtectedRoute><SettingsDr /></ProtectedRoute>} />
         {/* Client / Patient & Guest booking routes commented out */}

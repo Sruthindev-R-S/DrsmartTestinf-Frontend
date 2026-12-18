@@ -1,5 +1,44 @@
 export const doctorProfileStorageKey = "drsmart-doctor-profile";
 
+function parseConsultationTimes(profile) {
+  if (Array.isArray(profile.consultation_time)) {
+    return profile.consultation_time.map((item) => String(item || "").trim()).filter(Boolean);
+  }
+  if (Array.isArray(profile.session_times) && profile.session_times.length > 0) {
+    return profile.session_times.map((item) => String(item || "").trim()).filter(Boolean);
+  }
+  if (Array.isArray(profile.sessionTimes) && profile.sessionTimes.length > 0) {
+    return profile.sessionTimes.map((item) => String(item || "").trim()).filter(Boolean);
+  }
+  if (typeof profile.consultation_time === "string" && profile.consultation_time.trim()) {
+    return profile.consultation_time.split(",").map((item) => item.trim()).filter(Boolean);
+  }
+  return [];
+}
+
+function normalizeLeaveDates(profile) {
+  const raw = Array.isArray(profile.leave_dates)
+    ? profile.leave_dates
+    : Array.isArray(profile.leaveDates)
+    ? profile.leaveDates
+    : [];
+  return [...new Set(raw.filter(Boolean).map((item) => String(item).trim()).filter(Boolean))];
+}
+
+function normalizeLeaveSlots(profile) {
+  const raw = Array.isArray(profile.leave_slots)
+    ? profile.leave_slots
+    : Array.isArray(profile.leaveSlots)
+    ? profile.leaveSlots
+    : [];
+  return raw
+    .filter((slot) => slot && typeof slot === "object" && slot.date && slot.time)
+    .map((slot) => ({
+      date: String(slot.date).trim(),
+      time: String(slot.time).trim(),
+    }));
+}
+
 export function normalizeDoctorProfile(profile = {}) {
   const qualifications = Array.isArray(profile.medical_qualifications)
     ? profile.medical_qualifications.join(", ")
@@ -15,15 +54,7 @@ export function normalizeDoctorProfile(profile = {}) {
     ? profile.working_days
     : [];
 
-  const sessionTimes = Array.isArray(profile.sessionTimes) && profile.sessionTimes.length > 0
-    ? profile.sessionTimes
-    : Array.isArray(profile.session_times) && profile.session_times.length > 0
-    ? profile.session_times
-    : Array.isArray(profile.consultation_time)
-    ? profile.consultation_time
-    : profile.consultation_time
-    ? [profile.consultation_time]
-    : [];
+  const sessionTimes = parseConsultationTimes(profile);
 
   return {
     id: profile.id || null,
@@ -38,11 +69,8 @@ export function normalizeDoctorProfile(profile = {}) {
     medical_qualifications: Array.isArray(profile.medical_qualifications) ? profile.medical_qualifications : (qualifications ? qualifications.split(", ") : []),
     consultation_time: profile.consultation_time || sessionTimes.join(", ") || "",
     sessionTimes,
-    leaveDates: Array.isArray(profile.leave_dates)
-      ? profile.leave_dates
-      : Array.isArray(profile.leaveDates)
-      ? profile.leaveDates
-      : [],
+    leaveDates: normalizeLeaveDates(profile),
+    leaveSlots: normalizeLeaveSlots(profile),
     workingDays,
     verified: Boolean(profile.verified),
   };

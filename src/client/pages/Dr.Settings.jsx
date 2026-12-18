@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Sidebar from "../components/Sidebar";
+import DoctorLeaveManager from "../components/DoctorLeaveManager";
 import { getStoredDoctorProfile, normalizeDoctorProfile, saveDoctorProfile } from "../data/doctorProfile";
-import { getDoctorProfile, updateDoctorProfile, verifyDoctorEmail } from "../../api";
+import { getDoctorLeaves, getDoctorProfile, updateDoctorProfile, verifyDoctorEmail } from "../../api";
 import "../styles/DoctorPortal.css";
 
-import { formatDateDisplay } from "../../utils/dateFormat";
 const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 function profileToForm(profile) {
@@ -16,13 +16,48 @@ function profileToForm(profile) {
     specialty: doctor.specialty,
     qualifications: doctor.qualifications,
     sessionTimes: doctor.sessionTimes.length ? doctor.sessionTimes : [""],
-    leaveDates: doctor.leaveDates.length ? doctor.leaveDates : [""],
     workingDays: doctor.workingDays,
   };
 }
 
 function profileFromResponse(response) {
   return response?.doctor || response?.profile || response;
+}
+
+function mergeProfileData(cachedDoctor, serverProfile) {
+  const base = { ...(cachedDoctor || {}) };
+  const incoming = serverProfile && typeof serverProfile === "object" ? serverProfile : {};
+  if ("consultation_time" in incoming || "session_times" in incoming || "sessionTimes" in incoming) {
+    delete base.sessionTimes;
+  }
+  if ("leave_dates" in incoming || "leaveDates" in incoming) {
+    delete base.leaveDates;
+  }
+  if ("leave_slots" in incoming || "leaveSlots" in incoming) {
+    delete base.leaveSlots;
+  }
+  if ("available_days" in incoming || "workingDays" in incoming || "working_days" in incoming) {
+    delete base.workingDays;
+  }
+  if ("medical_qualifications" in incoming || "qualifications" in incoming) {
+    delete base.qualifications;
+  }
+  return saveDoctorProfile({ ...base, ...incoming });
+}
+
+function normalizeLeavePayload(leaveResponse, fallbackDoctor) {
+  const normalized = normalizeDoctorProfile({
+    consultation_time: leaveResponse?.consultation_time ?? fallbackDoctor?.sessionTimes,
+    available_days: leaveResponse?.available_days ?? fallbackDoctor?.workingDays,
+    leave_dates: leaveResponse?.leave_dates ?? fallbackDoctor?.leaveDates,
+    leave_slots: leaveResponse?.leave_slots ?? fallbackDoctor?.leaveSlots,
+  });
+  return {
+    leaveDates: normalized.leaveDates,
+    leaveSlots: normalized.leaveSlots,
+    consultationTimes: normalized.sessionTimes,
+    availableDays: normalized.workingDays,
+  };
 }
 
 function buildProfileChanges(original, form) {
@@ -43,11 +78,6 @@ function buildProfileChanges(original, form) {
     changes.consultation_time = consultationTimes;
   }
 
-  const leaveDates = form.leaveDates.filter(Boolean);
-  if (JSON.stringify(leaveDates) !== JSON.stringify(original.leaveDates)) {
-    changes.leave_dates = leaveDates;
-  }
-
   if (JSON.stringify(form.workingDays) !== JSON.stringify(original.workingDays)) {
     changes.available_days = form.workingDays;
   }
@@ -57,7 +87,18 @@ function buildProfileChanges(original, form) {
 export default function SettingsDr() {
   const [doctor, setDoctor] = useState(() => getStoredDoctorProfile() || normalizeDoctorProfile());
   const [form, setForm] = useState(() => profileToForm(getStoredDoctorProfile() || {}));
+  const [leaveSchedule, setLeaveSchedule] = useState(() => {
+    const initialDoctor = getStoredDoctorProfile() || normalizeDoctorProfile();
+    return {
+      leaveDates: initialDoctor.leaveDates,
+      leaveSlots: initialDoctor.leaveSlots,
+      consultationTimes: initialDoctor.sessionTimes,
+      availableDays: initialDoctor.workingDays,
+    };
+  });
   const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingLeaves, setIsLoadingLeaves] = useState(true);
+  const [leaveLoadError, setLeaveLoadError] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -66,26 +107,78 @@ export default function SettingsDr() {
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
 
+  const syncLeaveData = useCallback((leaveData, baseDoctor) => {
+    const syncedDoctor = mergeProfileData(baseDoctor, {
+      leave_dates: leaveData?.leave_dates,
+      leave_slots: leaveData?.leave_slots,
+      ...(Array.isArray(leaveData?.consultation_time) ? { consultation_time: leaveData.consultation_time } : {}),
+      ...(Array.isArray(leaveData?.available_days) ? { available_days: leaveData.available_days } : {}),
+    });
+    setDoctor(syncedDoctor);
+    setLeaveSchedule(normalizeLeavePayload(leaveData, syncedDoctor));
+    return syncedDoctor;
+  }, []);
+
   useEffect(() => {
     let active = true;
-    getDoctorProfile()
-      .then((response) => {
-        if (!active) return;
-        const cachedDoctor = getStoredDoctorProfile() || {};
-        const loadedDoctor = saveDoctorProfile({ ...cachedDoctor, ...profileFromResponse(response) });
-        setDoctor(loadedDoctor);
-        setForm(profileToForm(loadedDoctor));
-      })
-      .catch((requestError) => {
-        if (active) setError(requestError.message || "Unable to load your doctor profile.");
-      })
-      .finally(() => {
-        if (active) setIsLoading(false);
-      });
+
+    Promise.allSettled([getDoctorProfile(), getDoctorLeaves()]).then(([profileResult, leaveResult]) => {
+      if (!active) return;
+
+      let currentDoctor = getStoredDoctorProfile() || normalizeDoctorProfile();
+
+      if (profileResult.status === "fulfilled") {
+        currentDoctor = mergeProfileData(currentDoctor, profileFromResponse(profileResult.value));
+        setDoctor(currentDoctor);
+        setForm(profileToForm(currentDoctor));
+      } else {
+        setError(profileResult.reason?.message || "Unable to load your doctor profile.");
+      }
+
+      if (leaveResult.status === "fulfilled") {
+        syncLeaveData(leaveResult.value, currentDoctor);
+        setLeaveLoadError("");
+      } else {
+        setLeaveSchedule(normalizeLeavePayload({}, currentDoctor));
+        setLeaveLoadError(leaveResult.reason?.message || "Unable to load leave schedule.");
+      }
+
+      setIsLoading(false);
+      setIsLoadingLeaves(false);
+    });
+
     return () => {
       active = false;
     };
-  }, []);
+  }, [syncLeaveData]);
+
+  const refreshLeaves = useCallback(async (baseDoctor = null) => {
+    setIsLoadingLeaves(true);
+    setLeaveLoadError("");
+    try {
+      const leaveData = await getDoctorLeaves();
+      const targetDoctor = baseDoctor || getStoredDoctorProfile() || normalizeDoctorProfile();
+      syncLeaveData(leaveData, targetDoctor);
+    } catch (requestError) {
+      setLeaveLoadError(requestError?.message || "Unable to load leave schedule.");
+    } finally {
+      setIsLoadingLeaves(false);
+    }
+  }, [syncLeaveData]);
+
+  const handleLeavesUpdated = useCallback(({ leave_dates, leave_slots }) => {
+    const baseDoctor = getStoredDoctorProfile() || doctor;
+    const updatedDoctor = mergeProfileData(baseDoctor, {
+      leave_dates,
+      leave_slots,
+    });
+    setDoctor(updatedDoctor);
+    setLeaveSchedule((currentSchedule) => ({
+      ...currentSchedule,
+      leaveDates: updatedDoctor.leaveDates,
+      leaveSlots: updatedDoctor.leaveSlots,
+    }));
+  }, [doctor]);
 
   function setField(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -142,9 +235,16 @@ export default function SettingsDr() {
     setIsSaving(true);
     try {
       const response = await updateDoctorProfile(changes);
-      const updatedDoctor = saveDoctorProfile({ ...doctor, ...profileFromResponse(response) });
+      const updatedDoctor = mergeProfileData(doctor, profileFromResponse(response));
       setDoctor(updatedDoctor);
       setForm(profileToForm(updatedDoctor));
+      setLeaveSchedule((currentSchedule) => ({
+        ...currentSchedule,
+        consultationTimes: updatedDoctor.sessionTimes,
+        availableDays: updatedDoctor.workingDays,
+        leaveDates: updatedDoctor.leaveDates,
+        leaveSlots: updatedDoctor.leaveSlots,
+      }));
       setIsEditing(false);
       if (changes.email) {
         setNeedsEmailVerification(true);
@@ -152,15 +252,18 @@ export default function SettingsDr() {
       } else {
         setStatus("Doctor profile updated successfully.");
       }
+      if (changes.consultation_time || changes.available_days) {
+        refreshLeaves();
+      }
     } catch (requestError) {
       if (requestError.status === 502 && changes.email) {
         const savedProfile = requestError.data?.doctor || requestError.data?.profile || requestError.data;
         if (savedProfile?.email) {
-          const updatedDoctor = saveDoctorProfile({ ...doctor, ...savedProfile });
+          const updatedDoctor = mergeProfileData(doctor, savedProfile);
           setDoctor(updatedDoctor);
           setForm(profileToForm(updatedDoctor));
         } else {
-          const updatedDoctor = saveDoctorProfile({ ...doctor, email: form.email.trim(), verified: false });
+          const updatedDoctor = mergeProfileData(doctor, { email: form.email.trim(), verified: false });
           setDoctor(updatedDoctor);
           setForm(profileToForm(updatedDoctor));
         }
@@ -187,7 +290,7 @@ export default function SettingsDr() {
     setIsVerifying(true);
     try {
       await verifyDoctorEmail({ email: doctor.email, otp: otp.trim() });
-      const verifiedDoctor = saveDoctorProfile({ ...doctor, verified: true });
+      const verifiedDoctor = mergeProfileData(doctor, { verified: true });
       setDoctor(verifiedDoctor);
       setNeedsEmailVerification(false);
       setOtp("");
@@ -198,6 +301,8 @@ export default function SettingsDr() {
       setIsVerifying(false);
     }
   }
+
+  const totalActiveLeaves = leaveSchedule.leaveDates.length + leaveSchedule.leaveSlots.length;
 
   return (
     <div className="doctor-portal-page">
@@ -221,15 +326,26 @@ export default function SettingsDr() {
 
         <section className="doctor-portal-container" style={{ padding: "32px 24px 60px" }}>
           <div className="doc-settings-card">
-            <div className="settings-profile-header">
-              <div className="doctor-chip-avatar" style={{ width: "64px", height: "64px", fontSize: "1.5rem" }}>
-                {doctor.name ? doctor.name.replace(/^Dr\.\s*/i, "").trim()[0]?.toUpperCase() || "D" : "D"}
+            <div className="settings-profile-header settings-profile-header-split">
+              <div className="settings-profile-identity">
+                <div className="doctor-chip-avatar" style={{ width: "64px", height: "64px", fontSize: "1.5rem" }}>
+                  {doctor.name ? doctor.name.replace(/^Dr\.\s*/i, "").trim()[0]?.toUpperCase() || "D" : "D"}
+                </div>
+                <div>
+                  <h2 className="settings-header-name">{doctor.name || "Doctor Profile"}</h2>
+                  <p className="settings-header-role">{doctor.specialty || "Medical Practitioner"} · {doctor.qualifications || "MBBS"}</p>
+                  <span className="settings-header-ref">Clinic Ref: {doctor.bookingNumber || "Assigned by server"}</span>
+                </div>
               </div>
-              <div>
-                <h2 className="settings-header-name">{doctor.name || "Doctor Profile"}</h2>
-                <p className="settings-header-role">{doctor.specialty || "Medical Practitioner"} · {doctor.qualifications || "MBBS"}</p>
-                <span className="settings-header-ref">Clinic Ref: {doctor.bookingNumber || "Assigned by server"}</span>
-              </div>
+
+              <button
+                type="button"
+                className="btn-jump-leave"
+                onClick={() => document.getElementById("leave-management")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              >
+                <span>Manage Leaves</span>
+                <span className="jump-leave-badge">{totalActiveLeaves}</span>
+              </button>
             </div>
 
             {isLoading && <p role="status">Loading doctor profile…</p>}
@@ -304,20 +420,6 @@ export default function SettingsDr() {
                 {isEditing && <button className="btn-add-slot" type="button" onClick={() => setForm((current) => ({ ...current, sessionTimes: [...current.sessionTimes, ""] }))}>+ Add Session Slot</button>}
 
                 <div className="settings-section-divider">
-                  <h3 className="settings-section-title">Doctor Leave Dates</h3>
-                  <p className="settings-section-desc">Bookings will be unavailable on these dates.</p>
-                </div>
-                <div className="slot-inputs-list">
-                  {form.leaveDates.map((leaveDate, index) => (
-                    <div className="slot-input-row" key={`leave-${index}`}>
-                      <div><input type="date" aria-label={`Leave date ${index + 1}`} value={leaveDate} onChange={(event) => updateList("leaveDates", index, event.target.value)} readOnly={!isEditing} />{leaveDate && <span style={{ display: "block", marginTop: "6px", color: "#64748b", fontSize: "0.78rem" }}>Formatted: {formatDateDisplay(leaveDate)}</span>}</div>
-                      {isEditing && form.leaveDates.length > 1 && <button className="btn-remove-slot" type="button" onClick={() => setForm((current) => ({ ...current, leaveDates: current.leaveDates.filter((_, itemIndex) => itemIndex !== index) }))}>Remove</button>}
-                    </div>
-                  ))}
-                </div>
-                {isEditing && <button className="btn-add-slot" type="button" onClick={() => setForm((current) => ({ ...current, leaveDates: [...current.leaveDates, ""] }))}>+ Add Leave Date</button>}
-
-                <div className="settings-section-divider">
                   <h3 className="settings-section-title">Weekly Clinic Days</h3>
                   <p className="settings-section-desc">Choose recurring consultation days.</p>
                 </div>
@@ -360,6 +462,17 @@ export default function SettingsDr() {
               </form>
             )}
           </div>
+
+          <DoctorLeaveManager
+            leaveDates={leaveSchedule.leaveDates}
+            leaveSlots={leaveSchedule.leaveSlots}
+            consultationTimes={leaveSchedule.consultationTimes}
+            availableDays={leaveSchedule.availableDays}
+            isLoading={isLoadingLeaves}
+            loadError={leaveLoadError}
+            onRefreshLeaves={refreshLeaves}
+            onLeavesUpdated={handleLeavesUpdated}
+          />
         </section>
       </main>
     </div>

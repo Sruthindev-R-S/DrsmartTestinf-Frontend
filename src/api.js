@@ -116,6 +116,109 @@ export function updateDoctorProfile(profileChanges) {
   }, "doctor");
 }
 
+function buildLeaveBody(leaveData = {}) {
+  const body = {
+    date: leaveData.date,
+  };
+
+  const normalizedTimes = Array.isArray(leaveData.times)
+    ? leaveData.times.map((item) => String(item || "").trim()).filter(Boolean)
+    : [];
+
+  if (normalizedTimes.length > 0) {
+    body.times = normalizedTimes;
+  } else if (typeof leaveData.time === "string" && leaveData.time.trim()) {
+    body.time = leaveData.time.trim();
+  }
+
+  return body;
+}
+
+export function getDoctorLeaves() {
+  return request("/dr/leave", { method: "GET" }, "doctor");
+}
+
+export function setDoctorLeave(leaveData) {
+  const body = buildLeaveBody(leaveData);
+  if (typeof leaveData?.cancel_bookings === "boolean") {
+    body.cancel_bookings = leaveData.cancel_bookings;
+  }
+
+  return request("/dr/leave", {
+    method: "POST",
+    body,
+  }, "doctor");
+}
+
+export function removeDoctorLeave(leaveData) {
+  const body = buildLeaveBody(leaveData);
+
+  return request("/dr/leave", {
+    method: "DELETE",
+    body,
+  }, "doctor");
+}
+
+export function getSubscriptionPlans() {
+  return request("/dr/subscription/plans", {
+    method: "GET",
+  });
+}
+
+export function syncSubscriptionPlans() {
+  return request("/dr/subscription/plans/sync", {
+    method: "POST",
+  }, "doctor");
+}
+
+export function getDoctorSubscription() {
+  return request("/dr/subscription", {
+    method: "GET",
+  }, "doctor");
+}
+
+export function createDoctorSubscription(subscriptionData = {}) {
+  const body = {
+    plan: subscriptionData.plan,
+  };
+
+  if (subscriptionData.total_count !== undefined && subscriptionData.total_count !== null && subscriptionData.total_count !== "") {
+    body.total_count = Number(subscriptionData.total_count);
+  }
+  if (typeof subscriptionData.customer_notify === "boolean") {
+    body.customer_notify = subscriptionData.customer_notify;
+  }
+
+  return request("/dr/subscription", {
+    method: "POST",
+    body,
+  }, "doctor");
+}
+
+export function verifyDoctorSubscription(verificationData) {
+  return request("/dr/subscription/verify", {
+    method: "POST",
+    body: {
+      razorpay_payment_id: verificationData.razorpay_payment_id,
+      razorpay_subscription_id: verificationData.razorpay_subscription_id,
+      razorpay_signature: verificationData.razorpay_signature,
+    },
+  }, "doctor");
+}
+
+export function cancelDoctorSubscription(options = {}) {
+  const cancelAtCycleEnd = typeof options.cancel_at_cycle_end === "boolean"
+    ? options.cancel_at_cycle_end
+    : true;
+
+  return request("/dr/subscription/cancel", {
+    method: "POST",
+    body: {
+      cancel_at_cycle_end: cancelAtCycleEnd,
+    },
+  }, "doctor");
+}
+
 export function loginDoctor(credentials) {
   const body = {
     email: credentials.email,
