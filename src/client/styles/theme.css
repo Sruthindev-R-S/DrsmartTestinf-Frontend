@@ -2,6 +2,12 @@ html {
   color-scheme: light;
 }
 
+body {
+  margin: 0;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
 html.dark-theme {
   color-scheme: dark;
   --sidebar-color: #202a2a;

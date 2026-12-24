@@ -168,7 +168,7 @@ export default function Dashboard() {
           </div>
         </header>
 
-        <section className="doctor-portal-container bookings-dashboard" style={{ padding: "32px 24px 60px" }}>
+        <section className="doctor-portal-container doctor-portal-section bookings-dashboard">
           {subscriptionChecked && (
             <div
               className={`dashboard-sub-banner ${
@@ -266,14 +266,16 @@ export default function Dashboard() {
                     const status = String(booking.status || "Booked");
                     return (
                       <tr key={booking.id || `${token}-${getBookingDate(booking)}-${index}`}>
-                        <td><span className="doc-token-badge">{String(token).startsWith("#") ? token : `#${token}`}</span></td>
-                        <td>
-                          <strong>{booking.profile?.name || booking.patient_name || booking.name || "Patient"}</strong>
-                          <span className="bookings-patient-phone">{booking.patient_phone || booking.phone_number || ""}</span>
+                        <td data-label="Token"><span className="doc-token-badge">{String(token).startsWith("#") ? token : `#${token}`}</span></td>
+                        <td data-label="Patient">
+                          <div>
+                            <strong>{booking.profile?.name || booking.patient_name || booking.name || "Patient"}</strong>
+                            <span className="bookings-patient-phone">{booking.patient_phone || booking.phone_number || ""}</span>
+                          </div>
                         </td>
-                        <td>{formatDateDisplay(getBookingDate(booking)) || "Date not set"}</td>
-                        <td>{getBookingTime(booking)}</td>
-                        <td><span className={`doc-status-chip ${status.toLowerCase() === "arrived" ? "arrived" : "booked"}`}>{status}</span></td>
+                        <td data-label="Appointment Date">{formatDateDisplay(getBookingDate(booking)) || "Date not set"}</td>
+                        <td data-label="Session Time">{getBookingTime(booking)}</td>
+                        <td data-label="Status"><span className={`doc-status-chip ${status.toLowerCase() === "arrived" ? "arrived" : "booked"}`}>{status}</span></td>
                       </tr>
                     );
                   })}

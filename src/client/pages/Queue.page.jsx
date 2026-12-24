@@ -186,7 +186,7 @@ export default function QueuePage() {
           </div>
         </header>
 
-        <section className="doctor-portal-container" style={{ padding: "32px 24px 60px" }}>
+        <section className="doctor-portal-container doctor-portal-section">
           <div className="queue-live-banner">
             {activeCallingPatient ? (
               <>
@@ -274,6 +274,7 @@ export default function QueuePage() {
           </div>
 
           <div className="modern-queue-table-card">
+            <div className="bookings-table-wrap">
             <table className="modern-queue-table">
               <thead>
                 <tr>
@@ -288,18 +289,20 @@ export default function QueuePage() {
                   const state = patientStates[patient.token];
                   return (
                     <tr key={patient.token}>
-                      <td>
+                      <td data-label="Token No.">
                         <span className="queue-token-pill">{patient.token}</span>
                       </td>
-                      <td>
-                        <strong style={{ color: "inherit", fontWeight: 700 }}>{patient.name}</strong>
-                        {patient.date && (
-                          <span style={{ display: "block", fontSize: "0.78rem", color: "#64748b", marginTop: "2px" }}>
-                            Date: {formatDateDisplay(patient.date)}
-                          </span>
-                        )}
+                      <td data-label="Patient Name">
+                        <div>
+                          <strong style={{ color: "inherit", fontWeight: 700 }}>{patient.name}</strong>
+                          {patient.date && (
+                            <span style={{ display: "block", fontSize: "0.78rem", color: "#64748b", marginTop: "2px" }}>
+                              Date: {formatDateDisplay(patient.date)}
+                            </span>
+                          )}
+                        </div>
                       </td>
-                      <td>
+                      <td data-label="Status">
                         {state === "called" ? (
                           <span className="queue-called-badge">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -318,7 +321,7 @@ export default function QueuePage() {
                           </span>
                         )}
                       </td>
-                      <td style={{ textAlign: "right" }}>
+                      <td data-label="Queue Action" className="queue-action-cell" style={{ textAlign: "right" }}>
                         {state === "called" ? (
                           <span style={{ fontSize: "0.82rem", color: "#94a3b8", fontWeight: 600 }}>Done</span>
                         ) : state === "calling" ? (
@@ -362,6 +365,7 @@ export default function QueuePage() {
                 )}
               </tbody>
             </table>
+            </div>
           </div>
         </section>
       </main>

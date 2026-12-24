@@ -340,6 +340,21 @@
   .drsmart-navbar {
     padding: 0 16px;
     height: 64px;
+    gap: 12px;
+  }
+
+  .navbar-logo-slot {
+    min-width: 0;
+  }
+
+  .navbar-company-logo-img {
+    height: 36px;
+    max-width: 150px;
+  }
+
+  .navbar-mobile-menu {
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
   }
 }
 

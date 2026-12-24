@@ -314,9 +314,9 @@
 
 @media (max-width: 760px) {
   .openh-hero {
-    height: min(620px, calc(100svh - 150px));
-    min-height: 440px;
-    padding: 72px 24px 84px;
+    height: auto;
+    min-height: min(440px, calc(100svh - 64px));
+    padding: 64px 20px 76px;
   }
 
   .openh-hero-pattern {
@@ -325,20 +325,20 @@
   }
 
   .openh-hero h1 {
-    font-size: 3.5rem;
-    overflow-wrap: anywhere;
+    font-size: clamp(2.15rem, 9.5vw, 3.5rem);
+    overflow-wrap: break-word;
   }
 
   .openh-hero-brand {
     align-items: flex-start;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
   }
 
   .openh-hero-brand img {
-    flex-basis: 56px;
-    height: 56px;
-    width: 56px;
+    flex-basis: 52px;
+    height: 52px;
+    width: 52px;
   }
 
   .openh-hero-copy {
@@ -347,23 +347,23 @@
   }
 
   .openh-hero-caption {
-    bottom: 22px;
-    left: 24px;
-    right: auto;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
   }
 
   .openh-vision,
   .openh-product {
     display: block;
-    padding: 76px 24px;
+    padding: 64px 20px;
   }
 
   .openh-vision-copy {
-    margin-top: 30px;
+    margin-top: 26px;
   }
 
   .openh-vision-copy h2 {
-    font-size: 2.6rem;
+    font-size: clamp(1.95rem, 8vw, 2.6rem);
   }
 
   .openh-vision-detail {
@@ -383,17 +383,17 @@
 
   .openh-product-index {
     flex-direction: row;
-    margin-bottom: 40px;
+    margin-bottom: 32px;
     min-height: auto;
   }
 
   .openh-product-mark {
-    height: 48px;
-    width: 48px;
+    height: 44px;
+    width: 44px;
   }
 
   .openh-product h2 {
-    font-size: 3.5rem;
+    font-size: clamp(2.35rem, 10vw, 3.5rem);
   }
 
   .openh-product-description {
@@ -403,13 +403,13 @@
   .openh-product-meta {
     flex-direction: column;
     gap: 10px;
-    margin-top: 32px;
+    margin-top: 28px;
   }
 
   .openh-footer {
     align-items: flex-start;
     flex-direction: column;
-    padding: 24px;
+    padding: 24px 20px;
   }
 }
 

@@ -324,7 +324,7 @@ export default function SettingsDr() {
           </div>
         </header>
 
-        <section className="doctor-portal-container" style={{ padding: "32px 24px 60px" }}>
+        <section className="doctor-portal-container doctor-portal-section">
           <div className="doc-settings-card">
             <div className="settings-profile-header settings-profile-header-split">
               <div className="settings-profile-identity">

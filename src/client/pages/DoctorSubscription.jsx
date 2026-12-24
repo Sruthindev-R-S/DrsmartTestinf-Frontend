@@ -832,16 +832,16 @@ export default function DoctorSubscription() {
                 <tbody>
                   {historyList.map((entry, index) => (
                     <tr key={entry.id || entry.razorpaySubscriptionId || `sub-${index}`}>
-                      <td><strong>{formatPlanName(entry.plan)}</strong></td>
-                      <td>
+                      <td data-label="Plan"><strong>{formatPlanName(entry.plan)}</strong></td>
+                      <td data-label="Status">
                         <span className={`sub-table-status ${entry.status}`}>
                           {entry.status}
                         </span>
                       </td>
-                      <td className="sub-mono-value">{entry.razorpaySubscriptionId || "—"}</td>
-                      <td>{entry.amountInr ? formatInrAmount(entry.amountInr) : "—"}</td>
-                      <td>{formatSubscriptionDate(entry.expiresAt || entry.currentEnd)}</td>
-                      <td>
+                      <td data-label="Subscription ID" className="sub-mono-value">{entry.razorpaySubscriptionId || "—"}</td>
+                      <td data-label="Amount">{entry.amountInr ? formatInrAmount(entry.amountInr) : "—"}</td>
+                      <td data-label="Expires / End">{formatSubscriptionDate(entry.expiresAt || entry.currentEnd)}</td>
+                      <td data-label="Link">
                         {entry.shortUrl ? (
                           <a
                             href={entry.shortUrl}
