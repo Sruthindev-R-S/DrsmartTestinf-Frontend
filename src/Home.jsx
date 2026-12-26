@@ -1,6 +1,8 @@
 import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "./components/Navbar";
+import openhandLogo from "../assets/openhandlogo.jpeg";
+import drsmartLogo from "../assets/drsmartlogo.jpeg";
 import "./Home.css";
 
 export default function Home() {
@@ -26,7 +28,7 @@ export default function Home() {
           <div className="openh-hero-content">
             <p className="openh-kicker">Independent technology studio</p>
             <div className="openh-hero-brand">
-              <img src="/openhandstudio-mark.svg" alt="" />
+              <img src={openhandLogo} alt="" />
               <h1 id="hero-title">OpenHandStudio</h1>
             </div>
             <p className="openh-hero-copy">
@@ -66,11 +68,8 @@ export default function Home() {
         <section className="openh-product" id="products" ref={productRef} aria-labelledby="product-title">
           <div className="openh-product-index">
             <span className="openh-section-label"><span>02</span><span>Our product</span></span>
-            <span className="openh-product-mark" aria-hidden="true">
-              <svg viewBox="0 0 56 56" fill="none">
-                <rect x="2" y="2" width="52" height="52" rx="15" fill="currentColor" />
-                <path d="M28 14v28M14 28h28" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
-              </svg>
+            <span className="openh-product-mark">
+              <img src={drsmartLogo} alt="Dr Smart" className="openh-product-logo" />
             </span>
           </div>
           <div className="openh-product-copy">

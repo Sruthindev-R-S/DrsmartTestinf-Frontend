@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle";
 import { doctorProfileStorageKey, getStoredDoctorProfile } from "../data/doctorProfile";
 import { clearAccessToken } from "../../api";
+import drsmartLogo from "../../../assets/drsmartlogo.jpeg";
 import "../styles/DoctorPortal.css";
 
 const PAGE_LABELS = {
@@ -80,7 +81,7 @@ export default function Sidebar() {
           onClick={() => handleNavigate("/Dr/dashboard")}
         >
           <img
-            src="/dr-smart-logo.svg"
+            src={drsmartLogo}
             alt=""
             className="mobile-portal-logo"
             onError={(e) => {
@@ -124,7 +125,7 @@ export default function Sidebar() {
             }}
           >
             <img
-              src="/dr-smart-logo.svg"
+              src={drsmartLogo}
               alt="Dr Smart"
               className="sidebar-brand-logo"
               onError={(e) => {

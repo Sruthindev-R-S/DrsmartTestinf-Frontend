@@ -38,17 +38,27 @@
 .navbar-company-logo-wrap {
   display: flex;
   align-items: center;
-  padding: 4px 6px;
+  gap: 10px;
+  padding: 2px 4px;
   border-radius: 8px;
   transition: transform 160ms ease;
 }
 
 .navbar-company-logo-img {
-  height: 44px;
-  max-width: 180px;
-  width: auto;
-  object-fit: contain;
+  height: 40px;
+  width: 40px;
+  border-radius: 10px;
+  object-fit: cover;
   display: block;
+  flex-shrink: 0;
+}
+
+.navbar-company-name {
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #17352d;
+  white-space: nowrap;
 }
 
 .navbar-brand-link {
@@ -349,7 +359,12 @@
 
   .navbar-company-logo-img {
     height: 36px;
-    max-width: 150px;
+    width: 36px;
+    border-radius: 9px;
+  }
+
+  .navbar-company-name {
+    font-size: 0.98rem;
   }
 
   .navbar-mobile-menu {
@@ -367,11 +382,8 @@ html.dark-theme .drsmart-navbar-header.navbar-scrolled {
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
 }
 
-html.dark-theme .navbar-company-logo-wrap {
-  background-color: rgba(255, 255, 255, 0.95);
-  border-radius: 8px;
-  padding: 3px 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+html.dark-theme .navbar-company-name {
+  color: #f5faf7;
 }
 
 html.dark-theme .navbar-logo-placeholder {

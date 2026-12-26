@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import ThemeToggle from "../client/components/ThemeToggle";
+import openhandLogo from "../../assets/openhandlogo.jpeg";
 import "./Navbar.css";
 
 export default function Navbar({
@@ -89,10 +90,11 @@ export default function Navbar({
             ) : (
               <div className="navbar-company-logo-wrap">
                 <img
-                  src="/openhandstudio-logo.svg"
-                  alt={brandName}
+                  src={openhandLogo}
+                  alt=""
                   className="navbar-company-logo-img"
                 />
+                <span className="navbar-company-name">{brandName}</span>
               </div>
             )}
           </Link>

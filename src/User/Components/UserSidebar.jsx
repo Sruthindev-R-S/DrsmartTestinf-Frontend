@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import ThemeToggle from "../../client/components/ThemeToggle";
 import { userProfileStorageKey } from "../data/profiles";
 import { clearAccessToken } from "../../api";
+import drsmartLogo from "../../../assets/drsmartlogo.jpeg";
 import "./UserSidebar.css";
 
 export default function UserSidebar() {
@@ -30,7 +31,7 @@ export default function UserSidebar() {
         tabIndex={0}
       >
         <img
-          src="/dr-smart-logo.svg"
+          src={drsmartLogo}
           alt="Dr Smart"
           className="sidebar-brand-logo"
           onError={(e) => {
