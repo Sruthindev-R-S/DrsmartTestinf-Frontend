@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { removeDoctorLeave, setDoctorLeave } from "../../api";
+import LeaveDateCalendar from "./LeaveDateCalendar";
 import {
   addDaysToIsoDate,
   formatDateDisplay,
@@ -168,7 +169,7 @@ export default function DoctorLeaveManager({
     clearFeedback();
 
     if (!isIsoDateValue(selectedDate)) {
-      setErrorMessage("Select a valid leave date in YYYY-MM-DD format.");
+      setErrorMessage("Select a leave date from the calendar.");
       return;
     }
 
@@ -324,38 +325,19 @@ export default function DoctorLeaveManager({
           <h3 className="leave-panel-heading">Set Leave</h3>
 
           <div className="settings-group">
-            <label htmlFor="leave-date-input">Leave Date</label>
-            <div className="leave-date-row">
-              <input
-                id="leave-date-input"
-                type="date"
-                min={todayIso}
-                value={selectedDate}
-                onChange={(event) => handleDateChange(event.target.value)}
-                disabled={isBusy}
-                required
-              />
-              <div className="leave-quick-dates" role="group" aria-label="Quick date shortcuts">
-                <button
-                  type="button"
-                  className={`leave-quick-btn ${selectedDate === todayIso ? "active" : ""}`}
-                  onClick={() => handleDateChange(todayIso)}
-                  disabled={isBusy}
-                >
-                  Today
-                </button>
-                <button
-                  type="button"
-                  className={`leave-quick-btn ${selectedDate === tomorrowIso ? "active" : ""}`}
-                  onClick={() => handleDateChange(tomorrowIso)}
-                  disabled={isBusy}
-                >
-                  Tomorrow
-                </button>
-              </div>
-            </div>
+            <span className="leave-field-label">Leave Date</span>
+            <LeaveDateCalendar
+              selectedDate={selectedDate}
+              minDate={todayIso}
+              tomorrowDate={tomorrowIso}
+              leaveDates={leaveDates}
+              leaveSlots={leaveSlots}
+              availableDays={availableDays}
+              disabled={isBusy}
+              onSelectDate={handleDateChange}
+            />
 
-            {selectedDate && isIsoDateValue(selectedDate) && (
+            {selectedDate && isIsoDateValue(selectedDate) ? (
               <div className="leave-date-hints">
                 <span className="leave-date-formatted">
                   Selected: <strong>{selectedWeekday}, {formatDateDisplay(selectedDate)}</strong> ({selectedDate})
@@ -376,6 +358,8 @@ export default function DoctorLeaveManager({
                   </span>
                 )}
               </div>
+            ) : (
+              <span className="leave-field-helper">Tap a date on the calendar above to mark leave.</span>
             )}
           </div>
 

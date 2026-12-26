@@ -107,15 +107,29 @@ export default function SettingsDr() {
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
 
-  const syncLeaveData = useCallback((leaveData, baseDoctor) => {
+  const syncLeaveData = useCallback((leaveData, baseDoctor, { preferBaseSchedule = false } = {}) => {
     const syncedDoctor = mergeProfileData(baseDoctor, {
       leave_dates: leaveData?.leave_dates,
       leave_slots: leaveData?.leave_slots,
-      ...(Array.isArray(leaveData?.consultation_time) ? { consultation_time: leaveData.consultation_time } : {}),
-      ...(Array.isArray(leaveData?.available_days) ? { available_days: leaveData.available_days } : {}),
+      ...(!preferBaseSchedule && Array.isArray(leaveData?.consultation_time)
+        ? { consultation_time: leaveData.consultation_time }
+        : {}),
+      ...(!preferBaseSchedule && Array.isArray(leaveData?.available_days) && leaveData.available_days.length > 0
+        ? { available_days: leaveData.available_days }
+        : {}),
     });
     setDoctor(syncedDoctor);
-    setLeaveSchedule(normalizeLeavePayload(leaveData, syncedDoctor));
+    setLeaveSchedule(normalizeLeavePayload(
+      preferBaseSchedule
+        ? {
+            leave_dates: leaveData?.leave_dates,
+            leave_slots: leaveData?.leave_slots,
+            consultation_time: syncedDoctor.sessionTimes,
+            available_days: syncedDoctor.workingDays,
+          }
+        : leaveData,
+      syncedDoctor
+    ));
     return syncedDoctor;
   }, []);
 
@@ -136,7 +150,10 @@ export default function SettingsDr() {
       }
 
       if (leaveResult.status === "fulfilled") {
-        syncLeaveData(leaveResult.value, currentDoctor);
+        const synced = syncLeaveData(leaveResult.value, currentDoctor);
+        if (profileResult.status !== "fulfilled") {
+          setForm(profileToForm(synced));
+        }
         setLeaveLoadError("");
       } else {
         setLeaveSchedule(normalizeLeavePayload({}, currentDoctor));
@@ -152,13 +169,13 @@ export default function SettingsDr() {
     };
   }, [syncLeaveData]);
 
-  const refreshLeaves = useCallback(async (baseDoctor = null) => {
+  const refreshLeaves = useCallback(async (baseDoctor = null, options = {}) => {
     setIsLoadingLeaves(true);
     setLeaveLoadError("");
     try {
       const leaveData = await getDoctorLeaves();
       const targetDoctor = baseDoctor || getStoredDoctorProfile() || normalizeDoctorProfile();
-      syncLeaveData(leaveData, targetDoctor);
+      syncLeaveData(leaveData, targetDoctor, options);
     } catch (requestError) {
       setLeaveLoadError(requestError?.message || "Unable to load leave schedule.");
     } finally {
@@ -224,6 +241,10 @@ export default function SettingsDr() {
       setError("Select valid clinic days.");
       return;
     }
+    if (form.workingDays.length === 0) {
+      setError("Select at least one weekly clinic day.");
+      return;
+    }
 
     const changes = buildProfileChanges(doctor, form);
     if (Object.keys(changes).length === 0) {
@@ -235,7 +256,11 @@ export default function SettingsDr() {
     setIsSaving(true);
     try {
       const response = await updateDoctorProfile(changes);
-      const updatedDoctor = mergeProfileData(doctor, profileFromResponse(response));
+      const serverProfile = profileFromResponse(response);
+      const mergedIncoming = serverProfile && typeof serverProfile === "object"
+        ? { ...changes, ...serverProfile }
+        : changes;
+      const updatedDoctor = mergeProfileData(doctor, mergedIncoming);
       setDoctor(updatedDoctor);
       setForm(profileToForm(updatedDoctor));
       setLeaveSchedule((currentSchedule) => ({
@@ -253,7 +278,7 @@ export default function SettingsDr() {
         setStatus("Doctor profile updated successfully.");
       }
       if (changes.consultation_time || changes.available_days) {
-        refreshLeaves();
+        refreshLeaves(updatedDoctor, { preferBaseSchedule: true });
       }
     } catch (requestError) {
       if (requestError.status === 502 && changes.email) {
@@ -338,14 +363,27 @@ export default function SettingsDr() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                className="btn-jump-leave"
-                onClick={() => document.getElementById("leave-management")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-              >
-                <span>Manage Leaves</span>
-                <span className="jump-leave-badge">{totalActiveLeaves}</span>
-              </button>
+              <div className="settings-header-actions">
+                {!needsEmailVerification && !isEditing && (
+                  <button
+                    type="button"
+                    className="btn-jump-leave"
+                    onClick={() => { setError(""); setStatus(""); setIsEditing(true); }}
+                    disabled={isLoading}
+                  >
+                    <span>Edit Settings</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className="btn-jump-leave"
+                  onClick={() => document.getElementById("leave-management")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                >
+                  <span>Manage Leaves</span>
+                  <span className="jump-leave-badge">{totalActiveLeaves}</span>
+                </button>
+              </div>
             </div>
 
             {isLoading && <p role="status">Loading doctor profile…</p>}
@@ -419,25 +457,44 @@ export default function SettingsDr() {
                 </div>
                 {isEditing && <button className="btn-add-slot" type="button" onClick={() => setForm((current) => ({ ...current, sessionTimes: [...current.sessionTimes, ""] }))}>+ Add Session Slot</button>}
 
-                <div className="settings-section-divider">
-                  <h3 className="settings-section-title">Weekly Clinic Days</h3>
-                  <p className="settings-section-desc">Choose recurring consultation days.</p>
+                <div className="settings-section-divider settings-section-divider-split">
+                  <div>
+                    <h3 className="settings-section-title">Weekly Clinic Days</h3>
+                    <p className="settings-section-desc">
+                      {isEditing
+                        ? "Tap days below to toggle your recurring consultation schedule."
+                        : "Recurring consultation days. Click Edit Days to update."}
+                    </p>
+                  </div>
+                  {!isEditing && (
+                    <button
+                      type="button"
+                      className="btn-add-slot"
+                      onClick={() => { setError(""); setStatus(""); setIsEditing(true); }}
+                      disabled={isLoading}
+                    >
+                      Edit Days
+                    </button>
+                  )}
                 </div>
                 <div className="weekdays-toggle-grid">
                   {weekdays.map((day) => {
                     const checked = form.workingDays.includes(day);
                     return (
-                      <label key={day} className={`weekday-pill-check ${checked ? "checked" : ""}`}>
+                      <label key={day} className={`weekday-pill-check ${checked ? "checked" : ""} ${!isEditing ? "locked" : ""}`}>
                         <input
                           type="checkbox"
                           checked={checked}
                           disabled={!isEditing}
-                          onChange={(event) => setForm((current) => ({
-                            ...current,
-                            workingDays: event.target.checked
+                          onChange={(event) => setForm((current) => {
+                            const updated = event.target.checked
                               ? [...current.workingDays, day]
-                              : current.workingDays.filter((item) => item !== day),
-                          }))}
+                              : current.workingDays.filter((item) => item !== day);
+                            return {
+                              ...current,
+                              workingDays: weekdays.filter((weekday) => updated.includes(weekday)),
+                            };
+                          })}
                         />
                         <span>{day}</span>
                       </label>
@@ -454,7 +511,7 @@ export default function SettingsDr() {
                       <button type="button" className="btn-settings-edit" onClick={handleCancel} disabled={isSaving}>Cancel</button>
                     </>
                   ) : (
-                    <button type="button" className="btn-settings-save" onClick={() => { setError(""); setStatus(""); setIsEditing(true); }} disabled={isLoading || Boolean(error)}>
+                    <button type="button" className="btn-settings-save" onClick={() => { setError(""); setStatus(""); setIsEditing(true); }} disabled={isLoading}>
                       Edit Clinic Settings
                     </button>
                   )}

@@ -7,7 +7,7 @@ import "../styles/DoctorPortal.css";
 
 const PAGE_LABELS = {
   "/Dr/dashboard": "Bookings",
-  "/Dr/subscription": "Subscription",
+  // "/Dr/subscription": "Subscription",
   "/Dr/settings": "Clinic Settings",
   "/Dr/queue": "Queue",
 };
@@ -162,6 +162,7 @@ export default function Sidebar() {
             <span>Bookings</span>
           </button>
 
+          {/* Subscription nav item hidden until backend setup is ready
           <button
             type="button"
             className={`sidebar-nav-item ${location.pathname === "/Dr/subscription" ? "active" : ""}`}
@@ -173,6 +174,7 @@ export default function Sidebar() {
             </svg>
             <span>Subscription</span>
           </button>
+          */}
 
           <button
             type="button"

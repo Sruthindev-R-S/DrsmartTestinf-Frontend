@@ -1,15 +1,7 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { bookingsStorageKey } from "../../User/data/profiles";
 import { getStoredDoctorProfile } from "../data/doctorProfile";
-import {
-  formatPlanName,
-  formatSubscriptionDate,
-  getSubscriptionStatusMeta,
-  isSubscriptionPending,
-  normalizeSubscriptionOverview,
-} from "../data/doctorSubscription";
-import { findBookingsByDoctorId, getDoctorSubscription } from "../../api";
+import { findBookingsByDoctorId } from "../../api";
 import Sidebar from "../components/Sidebar";
 import "../styles/DoctorPortal.css";
 
@@ -29,12 +21,9 @@ function getSessionOptions(doctor, bookings) {
 }
 
 export default function Dashboard() {
-  const navigate = useNavigate();
   const [doctor] = useState(() => getStoredDoctorProfile() || { name: "Doctor", specialty: "General Medicine", bookingNumber: "" });
   const [selectedDate, setSelectedDate] = useState("all");
   const [selectedSession, setSelectedSession] = useState("all");
-  const [subscriptionOverview, setSubscriptionOverview] = useState(null);
-  const [subscriptionChecked, setSubscriptionChecked] = useState(false);
   const [bookings, setBookings] = useState(() => {
     try {
       const savedBookings = JSON.parse(window.localStorage.getItem(bookingsStorageKey) || "[]");
@@ -80,17 +69,6 @@ export default function Dashboard() {
             window.localStorage.setItem(bookingsStorageKey, JSON.stringify(existingOther));
           }
         });
-
-      getDoctorSubscription()
-        .then((data) => {
-          setSubscriptionOverview(normalizeSubscriptionOverview(data));
-        })
-        .catch(() => {
-          setSubscriptionOverview(null);
-        })
-        .finally(() => {
-          setSubscriptionChecked(true);
-        });
     }
   }, [doctor?.id, doctor?.bookingNumber]);
 
@@ -104,9 +82,6 @@ export default function Dashboard() {
     const dateOrder = getBookingDate(second).localeCompare(getBookingDate(first));
     return dateOrder || String(getBookingTime(first)).localeCompare(String(getBookingTime(second)));
   });
-
-  const subscriptionStatusMeta = getSubscriptionStatusMeta(subscriptionOverview);
-  const subscriptionPending = isSubscriptionPending(subscriptionOverview);
 
   return (
     <div className="doctor-portal-page">
@@ -169,78 +144,6 @@ export default function Dashboard() {
         </header>
 
         <section className="doctor-portal-container doctor-portal-section bookings-dashboard">
-          {subscriptionChecked && (
-            <div
-              className={`dashboard-sub-banner ${
-                subscriptionOverview?.active ? "active" : subscriptionPending ? "pending" : ""
-              }`}
-              role="region"
-              aria-label="Clinic subscription status"
-            >
-              <div className="dashboard-sub-info">
-                <div className="dashboard-sub-title-row">
-                  <h2 className="dashboard-sub-title">
-                    {subscriptionOverview?.active
-                      ? `${formatPlanName(subscriptionOverview.subscriptionPlan)} Clinic Subscription`
-                      : subscriptionPending
-                      ? `${formatPlanName(subscriptionOverview?.subscriptionPlan)} Subscription Checkout Pending`
-                      : "Activate Clinic Subscription"}
-                  </h2>
-                  <span className={`sub-status-pill ${subscriptionStatusMeta.tone}`}>
-                    <span className="sub-status-dot" aria-hidden="true" />
-                    {subscriptionStatusMeta.label}
-                  </span>
-                </div>
-                <p className="dashboard-sub-desc">
-                  {subscriptionOverview?.active
-                    ? subscriptionOverview.currentSubscription?.cancelAtCycleEnd
-                      ? `Scheduled to end on ${formatSubscriptionDate(subscriptionOverview.subscriptionExpiresAt)}.`
-                      : `Active through ${formatSubscriptionDate(subscriptionOverview.subscriptionExpiresAt)}.`
-                    : subscriptionPending
-                    ? "Complete your Razorpay payment or manage the pending checkout on the Subscription page."
-                    : "Choose Monthly (₹699/month) or Yearly (₹8,099/year) via Razorpay to keep your clinic portal active."}
-                </p>
-              </div>
-
-              <div className="dashboard-sub-actions">
-                {!subscriptionOverview ? (
-                  <button
-                    type="button"
-                    className="btn-jump-leave"
-                    onClick={() => navigate("/Dr/subscription")}
-                  >
-                    View Plans
-                  </button>
-                ) : subscriptionOverview.active || subscriptionPending ? (
-                  <button
-                    type="button"
-                    className={subscriptionPending ? "btn-settings-save" : "btn-jump-leave"}
-                    onClick={() => navigate("/Dr/subscription")}
-                  >
-                    {subscriptionPending ? "Complete Payment" : "Manage Subscription"}
-                  </button>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      className="btn-jump-leave"
-                      onClick={() => navigate("/Dr/subscription?plan=monthly")}
-                    >
-                      Monthly · ₹699
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-settings-save"
-                      onClick={() => navigate("/Dr/subscription?plan=yearly")}
-                    >
-                      Yearly · ₹8,099
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
-          )}
-
           <article className="doc-panel bookings-panel">
             <div className="doc-panel-header">
               <div>

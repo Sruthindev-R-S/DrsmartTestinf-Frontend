@@ -39,6 +39,56 @@ function normalizeLeaveSlots(profile) {
     }));
 }
 
+const CANONICAL_WEEKDAYS = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
+
+const WEEKDAY_ALIASES = {
+  mon: "Monday",
+  monday: "Monday",
+  tue: "Tuesday",
+  tues: "Tuesday",
+  tuesday: "Tuesday",
+  wed: "Wednesday",
+  wednesday: "Wednesday",
+  thu: "Thursday",
+  thur: "Thursday",
+  thurs: "Thursday",
+  thursday: "Thursday",
+  fri: "Friday",
+  friday: "Friday",
+  sat: "Saturday",
+  saturday: "Saturday",
+  sun: "Sunday",
+  sunday: "Sunday",
+};
+
+function normalizeWorkingDays(profile) {
+  const raw = Array.isArray(profile.available_days)
+    ? profile.available_days
+    : Array.isArray(profile.workingDays)
+    ? profile.workingDays
+    : Array.isArray(profile.working_days)
+    ? profile.working_days
+    : typeof profile.available_days === "string"
+    ? profile.available_days.split(",")
+    : typeof profile.workingDays === "string"
+    ? profile.workingDays.split(",")
+    : [];
+
+  const normalized = raw
+    .map((item) => WEEKDAY_ALIASES[String(item || "").trim().toLowerCase()])
+    .filter(Boolean);
+
+  return CANONICAL_WEEKDAYS.filter((day) => normalized.includes(day));
+}
+
 export function normalizeDoctorProfile(profile = {}) {
   const qualifications = Array.isArray(profile.medical_qualifications)
     ? profile.medical_qualifications.join(", ")
@@ -46,13 +96,7 @@ export function normalizeDoctorProfile(profile = {}) {
     ? profile.qualifications.join(", ")
     : profile.qualifications || "";
 
-  const workingDays = Array.isArray(profile.available_days)
-    ? profile.available_days
-    : Array.isArray(profile.workingDays)
-    ? profile.workingDays
-    : Array.isArray(profile.working_days)
-    ? profile.working_days
-    : [];
+  const workingDays = normalizeWorkingDays(profile);
 
   const sessionTimes = parseConsultationTimes(profile);
 
