@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { removeDoctorLeave, setDoctorLeave } from "../../api";
 import LeaveDateCalendar from "./LeaveDateCalendar";
+import TimeSlotSelector from "./TimeSlotSelector";
 import {
   addDaysToIsoDate,
   formatDateDisplay,
@@ -75,6 +76,7 @@ export default function DoctorLeaveManager({
   const [selectedSlots, setSelectedSlots] = useState([]);
   const [customSlots, setCustomSlots] = useState([]);
   const [customSlotInput, setCustomSlotInput] = useState("");
+  const [customPickerField, setCustomPickerField] = useState(null);
   const [cancelBookings, setCancelBookings] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [removingKey, setRemovingKey] = useState(null);
@@ -186,7 +188,7 @@ export default function DoctorLeaveManager({
     if (scope === "time_slot") {
       const slotsToCancel = collectPendingSlots();
       if (slotsToCancel.length === 0) {
-        setErrorMessage("Select at least one consultation slot or enter a time period (e.g. 10:00 AM - 02:00 PM or 12 - 2).");
+        setErrorMessage("Select at least one consultation slot or choose a custom time period.");
         return;
       }
       if (slotsToCancel.length > MAX_SLOTS_PER_REQUEST) {
@@ -213,6 +215,7 @@ export default function DoctorLeaveManager({
       setSelectedSlots([]);
       setCustomSlots([]);
       setCustomSlotInput("");
+      setCustomPickerField(null);
       setStatusMessage(response?.message || `Leave set for ${formatDateDisplay(selectedDate)}.`);
       setStatusDetails(buildBookingFeedback(response, cancelBookings));
     } catch (requestError) {
@@ -422,44 +425,50 @@ export default function DoctorLeaveManager({
                 </div>
               ) : (
                 <p className="leave-empty-sessions-hint">
-                  No preset consultation slots found. Enter a time period below (e.g. 10:00 AM - 02:00 PM or 12 - 2).
+                  No preset consultation slots found. Select a start and end time period below.
                 </p>
               )}
 
               <div className="settings-group">
-                <label htmlFor="custom-leave-slot">
+                <span className="leave-field-label">
                   {consultationTimes.length > 0 ? "Or Add Custom Time Period (Optional)" : "Time Period"}
-                </label>
-                <div className="slot-input-row">
-                  <input
-                    id="custom-leave-slot"
-                    type="text"
-                    placeholder="e.g. 10:00 AM - 02:00 PM or 12 - 2"
-                    value={customSlotInput}
-                    onChange={(event) => {
-                      clearFeedback();
-                      setCustomSlotInput(event.target.value);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" && customSlotInput.trim()) {
-                        event.preventDefault();
-                        handleAddCustomSlot();
-                      }
-                    }}
-                    disabled={isBusy}
-                  />
-                  <button
-                    type="button"
-                    className="btn-add-slot"
-                    onClick={handleAddCustomSlot}
-                    disabled={isBusy || !customSlotInput.trim()}
-                  >
-                    + Add
-                  </button>
-                </div>
-                <span className="leave-field-helper">
-                  Short spans matching your sessions (like &ldquo;10 - 2&rdquo;) normalize automatically. Up to {MAX_SLOTS_PER_REQUEST} slots.
                 </span>
+                <div className="leave-custom-picker-wrap">
+                  <TimeSlotSelector
+                    value={customSlotInput}
+                    compact
+                    labelPrefix="Custom leave time period"
+                    emptyPlaceholder="Select time"
+                    defaultRange={consultationTimes[0] || "10:00 AM - 02:00 PM"}
+                    disabled={isBusy}
+                    openField={customPickerField}
+                    onOpenFieldChange={setCustomPickerField}
+                    onChange={(nextValue) => {
+                      clearFeedback();
+                      setCustomSlotInput(nextValue);
+                    }}
+                    onClear={() => {
+                      clearFeedback();
+                      setCustomSlotInput("");
+                    }}
+                  />
+                  <div className="leave-custom-add-row">
+                    <button
+                      type="button"
+                      className="btn-add-slot"
+                      onClick={() => {
+                        setCustomPickerField(null);
+                        handleAddCustomSlot();
+                      }}
+                      disabled={isBusy || !customSlotInput.trim()}
+                    >
+                      + Add Time Period
+                    </button>
+                    <span className="leave-field-helper">
+                      Pick valid hours, minutes, and AM/PM. Up to {MAX_SLOTS_PER_REQUEST} slots.
+                    </span>
+                  </div>
+                </div>
 
                 {customSlots.length > 0 && (
                   <div className="leave-custom-chips">

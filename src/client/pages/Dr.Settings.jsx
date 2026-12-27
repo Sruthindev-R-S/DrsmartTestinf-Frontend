@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import Sidebar from "../components/Sidebar";
 import DoctorLeaveManager from "../components/DoctorLeaveManager";
+import TimeSlotSelector from "../components/TimeSlotSelector";
 import { getStoredDoctorProfile, normalizeDoctorProfile, saveDoctorProfile } from "../data/doctorProfile";
 import { getDoctorLeaves, getDoctorProfile, updateDoctorProfile, verifyDoctorEmail } from "../../api";
+import { getNextSuggestedTimeRange } from "../../utils/timeSlot";
 import "../styles/DoctorPortal.css";
 
 const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -100,6 +102,7 @@ export default function SettingsDr() {
   const [isLoadingLeaves, setIsLoadingLeaves] = useState(true);
   const [leaveLoadError, setLeaveLoadError] = useState("");
   const [isEditing, setIsEditing] = useState(false);
+  const [activeSlotPicker, setActiveSlotPicker] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [needsEmailVerification, setNeedsEmailVerification] = useState(false);
@@ -210,6 +213,7 @@ export default function SettingsDr() {
 
   function handleCancel() {
     setForm(profileToForm(doctor));
+    setActiveSlotPicker(null);
     setIsEditing(false);
     setError("");
     setStatus("");
@@ -248,6 +252,7 @@ export default function SettingsDr() {
 
     const changes = buildProfileChanges(doctor, form);
     if (Object.keys(changes).length === 0) {
+      setActiveSlotPicker(null);
       setIsEditing(false);
       setStatus("No profile changes to save.");
       return;
@@ -270,6 +275,7 @@ export default function SettingsDr() {
         leaveDates: updatedDoctor.leaveDates,
         leaveSlots: updatedDoctor.leaveSlots,
       }));
+      setActiveSlotPicker(null);
       setIsEditing(false);
       if (changes.email) {
         setNeedsEmailVerification(true);
@@ -292,7 +298,8 @@ export default function SettingsDr() {
           setDoctor(updatedDoctor);
           setForm(profileToForm(updatedDoctor));
         }
-        setIsEditing(false);
+        setActiveSlotPicker(null);
+      setIsEditing(false);
         setNeedsEmailVerification(true);
         setError("Your new email was saved, but the verification email could not be sent. It still needs verification.");
       } else {
@@ -445,17 +452,69 @@ export default function SettingsDr() {
 
                 <div className="settings-section-divider">
                   <h3 className="settings-section-title">Consultation Session Slots</h3>
-                  <p className="settings-section-desc">Define the session ranges patients can book.</p>
+                  <p className="settings-section-desc">
+                    {isEditing
+                      ? "Choose start and end times from valid 12-hour columns with AM/PM."
+                      : "Configured consultation session ranges patients can book."}
+                  </p>
                 </div>
                 <div className="slot-inputs-list">
                   {form.sessionTimes.map((sessionTime, index) => (
                     <div className="slot-input-row" key={`session-${index}`}>
-                      <input type="text" aria-label={`Session time ${index + 1}`} placeholder="e.g. 10:00 AM - 02:00 PM" value={sessionTime} onChange={(event) => updateList("sessionTimes", index, event.target.value)} readOnly={!isEditing} />
-                      {isEditing && form.sessionTimes.length > 1 && <button className="btn-remove-slot" type="button" onClick={() => setForm((current) => ({ ...current, sessionTimes: current.sessionTimes.filter((_, itemIndex) => itemIndex !== index) }))}>Remove</button>}
+                      <TimeSlotSelector
+                        value={sessionTime}
+                        readOnly={!isEditing}
+                        labelPrefix={`Session time ${index + 1}`}
+                        emptyPlaceholder="Select session time"
+                        openField={activeSlotPicker?.index === index ? activeSlotPicker.field : null}
+                        onOpenFieldChange={(field) =>
+                          setActiveSlotPicker((current) => {
+                            if (field) return { index, field };
+                            return current?.index === index ? null : current;
+                          })
+                        }
+                        onChange={(nextValue) => updateList("sessionTimes", index, nextValue)}
+                        onRemove={
+                          isEditing && form.sessionTimes.length > 1
+                            ? () => {
+                                setActiveSlotPicker((current) => {
+                                  if (!current) return null;
+                                  if (current.index === index) return null;
+                                  if (current.index > index) {
+                                    return { ...current, index: current.index - 1 };
+                                  }
+                                  return current;
+                                });
+                                setForm((current) => ({
+                                  ...current,
+                                  sessionTimes: current.sessionTimes.filter(
+                                    (_, itemIndex) => itemIndex !== index
+                                  ),
+                                }));
+                              }
+                            : undefined
+                        }
+                      />
                     </div>
                   ))}
                 </div>
-                {isEditing && <button className="btn-add-slot" type="button" onClick={() => setForm((current) => ({ ...current, sessionTimes: [...current.sessionTimes, ""] }))}>+ Add Session Slot</button>}
+                {isEditing && (
+                  <button
+                    className="btn-add-slot"
+                    type="button"
+                    onClick={() => {
+                      const nextIndex = form.sessionTimes.length;
+                      const suggested = getNextSuggestedTimeRange(form.sessionTimes);
+                      setForm((current) => ({
+                        ...current,
+                        sessionTimes: [...current.sessionTimes, suggested],
+                      }));
+                      setActiveSlotPicker({ index: nextIndex, field: "start" });
+                    }}
+                  >
+                    + Add Session Slot
+                  </button>
+                )}
 
                 <div className="settings-section-divider settings-section-divider-split">
                   <div>

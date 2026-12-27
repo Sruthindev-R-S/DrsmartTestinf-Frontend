@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../../components/Navbar";
+import TimeSlotSelector from "../components/TimeSlotSelector";
 import { saveDoctorProfile } from "../data/doctorProfile";
 import { loginDoctor, registerDoctor, verifyDoctorEmail } from "../../api";
+import { getNextSuggestedTimeRange } from "../../utils/timeSlot";
 import "./DrLogin.css";
 
 const allWeekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -31,6 +33,7 @@ export default function DrLogin() {
   const [regQualifications, setRegQualifications] = useState(["MBBS, MD"]);
   const [regWorkingDays, setRegWorkingDays] = useState(["Monday", "Tuesday", "Wednesday", "Friday"]);
   const [regTimes, setRegTimes] = useState(["10:00 AM - 02:00 PM"]);
+  const [activeSlotPicker, setActiveSlotPicker] = useState(null);
   const [regDailyPatientCount, setRegDailyPatientCount] = useState("");
   const [regStatus, setRegStatus] = useState("");
   const [regError, setRegError] = useState("");
@@ -131,7 +134,10 @@ export default function DrLogin() {
   }
 
   function handleAddTimeSlot() {
-    setRegTimes((prev) => [...prev, ""]);
+    const nextIndex = regTimes.length;
+    const suggested = getNextSuggestedTimeRange(regTimes);
+    setRegTimes((prev) => [...prev, suggested]);
+    setActiveSlotPicker({ index: nextIndex, field: "start" });
   }
 
   function handleUpdateTimeSlot(index, val) {
@@ -140,6 +146,12 @@ export default function DrLogin() {
 
   function handleRemoveTimeSlot(index) {
     if (regTimes.length <= 1) return;
+    setActiveSlotPicker((current) => {
+      if (!current) return null;
+      if (current.index === index) return null;
+      if (current.index > index) return { ...current, index: current.index - 1 };
+      return current;
+    });
     setRegTimes((prev) => prev.filter((_, idx) => idx !== index));
   }
 
@@ -162,6 +174,13 @@ export default function DrLogin() {
 
     const cleanQualifications = regQualifications.filter(Boolean);
     const cleanTimes = regTimes.filter(Boolean);
+
+    if (cleanTimes.length === 0) {
+      setRegError("Please select at least one consultation session slot.");
+      setIsRegistering(false);
+      setRegStatus("");
+      return;
+    }
 
     try {
       const response = await registerDoctor({
@@ -567,23 +586,24 @@ export default function DrLogin() {
                     <label>Consultation Session Times</label>
                     {regTimes.map((time, idx) => (
                       <div className="dynamic-entry-row" key={`time-${idx}`}>
-                        <input
-                          type="text"
-                          placeholder="e.g. 10:00 AM - 02:00 PM"
+                        <TimeSlotSelector
                           value={time}
-                          onChange={(e) => handleUpdateTimeSlot(idx, e.target.value)}
-                          required
+                          labelPrefix={`Consultation session ${idx + 1}`}
+                          emptyPlaceholder="Select session time"
+                          openField={activeSlotPicker?.index === idx ? activeSlotPicker.field : null}
+                          onOpenFieldChange={(field) =>
+                            setActiveSlotPicker((current) => {
+                              if (field) return { index: idx, field };
+                              return current?.index === idx ? null : current;
+                            })
+                          }
+                          onChange={(nextValue) => handleUpdateTimeSlot(idx, nextValue)}
+                          onRemove={
+                            regTimes.length > 1
+                              ? () => handleRemoveTimeSlot(idx)
+                              : undefined
+                          }
                         />
-                        {regTimes.length > 1 && (
-                          <button
-                            type="button"
-                            className="btn-remove-entry"
-                            onClick={() => handleRemoveTimeSlot(idx)}
-                            aria-label="Remove session time"
-                          >
-                            &times;
-                          </button>
-                        )}
                       </div>
                     ))}
                     <button

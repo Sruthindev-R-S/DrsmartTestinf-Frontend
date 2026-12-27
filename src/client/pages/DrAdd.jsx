@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../../components/Navbar";
+import TimeSlotSelector from "../components/TimeSlotSelector";
 import { registerDoctor, verifyDoctorEmail } from "../../api";
+import { getNextSuggestedTimeRange } from "../../utils/timeSlot";
 import "./DrLogin.css";
 
 const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -13,7 +15,7 @@ const initialForm = {
   password: "",
   confirmPassword: "",
   qualifications: ["MBBS, MD"],
-  times: ["09:00 - 12:00"],
+  times: ["09:00 AM - 12:00 PM"],
   wdates: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
   dailyPatientCount: "",
 };
@@ -21,6 +23,7 @@ const initialForm = {
 export default function DrAdd() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState(initialForm);
+  const [activeSlotPicker, setActiveSlotPicker] = useState(null);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -39,11 +42,26 @@ export default function DrAdd() {
   }
 
   function addEntry(field) {
+    if (field === "times") {
+      const nextIndex = formData.times.length;
+      const suggested = getNextSuggestedTimeRange(formData.times);
+      setFormData({ ...formData, times: [...formData.times, suggested] });
+      setActiveSlotPicker({ index: nextIndex, field: "start" });
+      return;
+    }
     setFormData({ ...formData, [field]: [...formData[field], ""] });
   }
 
   function removeEntry(field, index) {
     if (formData[field].length === 1) return;
+    if (field === "times") {
+      setActiveSlotPicker((current) => {
+        if (!current) return null;
+        if (current.index === index) return null;
+        if (current.index > index) return { ...current, index: current.index - 1 };
+        return current;
+      });
+    }
     setFormData({
       ...formData,
       [field]: formData[field].filter((_, entryIndex) => entryIndex !== index),
@@ -72,6 +90,12 @@ export default function DrAdd() {
       return;
     }
 
+    const cleanTimes = formData.times.filter(Boolean);
+    if (cleanTimes.length === 0) {
+      setError("Please select at least one consultation session slot.");
+      return;
+    }
+
     setIsSubmitting(true);
     setStatus("Registering doctor profile...");
 
@@ -83,7 +107,7 @@ export default function DrAdd() {
         phone_number: formData.phone.trim(),
         medical_qualifications: formData.qualifications.filter(Boolean),
         available_days: formData.wdates,
-        consultation_time: formData.times.filter(Boolean).join(", "),
+        consultation_time: cleanTimes.join(", "),
         count: Number(formData.dailyPatientCount),
       });
 
@@ -320,23 +344,24 @@ export default function DrAdd() {
                   <label>Consultation Session Slots</label>
                   {formData.times.map((time, index) => (
                     <div className="dynamic-entry-row" key={`time-${index}`}>
-                      <input
-                        type="text"
-                        placeholder="e.g. 10:00 AM - 02:00 PM"
+                      <TimeSlotSelector
                         value={time}
-                        onChange={(event) => updateEntry("times", index, event.target.value)}
-                        required
+                        labelPrefix={`Session slot ${index + 1}`}
+                        emptyPlaceholder="Select session time"
+                        openField={activeSlotPicker?.index === index ? activeSlotPicker.field : null}
+                        onOpenFieldChange={(field) =>
+                          setActiveSlotPicker((current) => {
+                            if (field) return { index, field };
+                            return current?.index === index ? null : current;
+                          })
+                        }
+                        onChange={(nextValue) => updateEntry("times", index, nextValue)}
+                        onRemove={
+                          formData.times.length > 1
+                            ? () => removeEntry("times", index)
+                            : undefined
+                        }
                       />
-                      {formData.times.length > 1 && (
-                        <button
-                          type="button"
-                          className="btn-remove-entry"
-                          onClick={() => removeEntry("times", index)}
-                          aria-label="Remove session time"
-                        >
-                          &times;
-                        </button>
-                      )}
                     </div>
                   ))}
                   <button

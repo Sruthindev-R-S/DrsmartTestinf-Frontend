@@ -1595,6 +1595,19 @@
   margin: 0;
 }
 
+.leave-custom-picker-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.leave-custom-add-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .leave-custom-chips {
   display: flex;
   flex-wrap: wrap;
