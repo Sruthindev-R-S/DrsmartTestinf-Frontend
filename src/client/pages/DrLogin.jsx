@@ -14,7 +14,6 @@ export default function DrLogin() {
   const [activeTab, setActiveTab] = useState("login");
 
   const [loginEmail, setLoginEmail] = useState("");
-  const [loginPhone, setLoginPhone] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [loginStatus, setLoginStatus] = useState("");
   const [loginError, setLoginError] = useState("");
@@ -68,7 +67,6 @@ export default function DrLogin() {
       const response = await loginDoctor({
         email,
         password: loginPassword,
-        phone_number: loginPhone.trim() || undefined,
       });
 
       const doctor = response.doctor || response.user || response;
@@ -512,35 +510,19 @@ export default function DrLogin() {
                 )}
 
                 <form onSubmit={handleLoginSubmit}>
-                  <div className="dr-form-row">
-                    <div className="dr-form-group">
-                      <label htmlFor="login-email">
-                        Email Address <span style={{ color: "#dc2626" }}>*</span>
-                      </label>
-                      <input
-                        id="login-email"
-                        type="email"
-                        autoComplete="email"
-                        placeholder="Enter your email address"
-                        value={loginEmail}
-                        onChange={(e) => setLoginEmail(e.target.value)}
-                        required
-                      />
-                    </div>
-
-                    <div className="dr-form-group">
-                      <label htmlFor="login-phone">
-                        Phone Number <span>(Optional)</span>
-                      </label>
-                      <input
-                        id="login-phone"
-                        type="tel"
-                        autoComplete="tel"
-                        placeholder="Enter your phone number"
-                        value={loginPhone}
-                        onChange={(e) => setLoginPhone(e.target.value)}
-                      />
-                    </div>
+                  <div className="dr-form-group">
+                    <label htmlFor="login-email">
+                      Email Address <span style={{ color: "#dc2626" }}>*</span>
+                    </label>
+                    <input
+                      id="login-email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="Enter your email address"
+                      value={loginEmail}
+                      onChange={(e) => setLoginEmail(e.target.value)}
+                      required
+                    />
                   </div>
 
                   <div className="dr-form-group">
