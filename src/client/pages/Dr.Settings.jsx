@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import Sidebar from "../components/Sidebar";
 import DoctorLeaveManager from "../components/DoctorLeaveManager";
 import TimeSlotSelector from "../components/TimeSlotSelector";
+import UpdatePasswordModal from "../components/UpdatePasswordModal";
 import { getStoredDoctorProfile, normalizeDoctorProfile, saveDoctorProfile } from "../data/doctorProfile";
 import { getDoctorLeaves, getDoctorProfile, updateDoctorProfile, verifyDoctorEmail } from "../../api";
 import { getNextSuggestedTimeRange } from "../../utils/timeSlot";
@@ -102,6 +103,7 @@ export default function SettingsDr() {
   const [isLoadingLeaves, setIsLoadingLeaves] = useState(true);
   const [leaveLoadError, setLeaveLoadError] = useState("");
   const [isEditing, setIsEditing] = useState(false);
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [activeSlotPicker, setActiveSlotPicker] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -385,6 +387,20 @@ export default function SettingsDr() {
                 <button
                   type="button"
                   className="btn-jump-leave"
+                  onClick={() => { setError(""); setStatus(""); setIsPasswordModalOpen(true); }}
+                >
+                  <span className="btn-inline-content">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <span>Update Password</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  className="btn-jump-leave"
                   onClick={() => document.getElementById("leave-management")?.scrollIntoView({ behavior: "smooth", block: "start" })}
                 >
                   <span>Manage Leaves</span>
@@ -591,6 +607,16 @@ export default function SettingsDr() {
           />
         </section>
       </main>
+
+      {isPasswordModalOpen && (
+        <UpdatePasswordModal
+          onClose={() => setIsPasswordModalOpen(false)}
+          onSuccess={(message) => {
+            setError("");
+            setStatus(message);
+          }}
+        />
+      )}
     </div>
   );
 }

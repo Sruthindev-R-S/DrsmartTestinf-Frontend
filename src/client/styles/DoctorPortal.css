@@ -3905,28 +3905,10 @@ html.dark-theme .leave-cal-day:disabled {
   color: #64748b;
 }
 
-.btn-dashboard-password {
-  white-space: nowrap;
-}
-
-.dashboard-alert-dismissible {
-  justify-content: space-between;
-}
-
-.dashboard-alert-close {
-  background: none;
-  border: none;
-  color: inherit;
-  font: inherit;
-  font-size: 1.25rem;
-  line-height: 1;
-  cursor: pointer;
-  padding: 0 4px;
-  opacity: 0.75;
-}
-
-.dashboard-alert-close:hover {
-  opacity: 1;
+.btn-inline-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .portal-modal-backdrop {

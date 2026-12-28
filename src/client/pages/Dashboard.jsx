@@ -3,7 +3,6 @@ import { bookingsStorageKey } from "../../User/data/profiles";
 import { getStoredDoctorProfile } from "../data/doctorProfile";
 import { findBookingsByDoctorId } from "../../api";
 import Sidebar from "../components/Sidebar";
-import UpdatePasswordModal from "../components/UpdatePasswordModal";
 import "../styles/DoctorPortal.css";
 
 import { formatDateDisplay } from "../../utils/dateFormat";
@@ -25,8 +24,6 @@ export default function Dashboard() {
   const [doctor] = useState(() => getStoredDoctorProfile() || { name: "Doctor", specialty: "", bookingNumber: "" });
   const [selectedDate, setSelectedDate] = useState("all");
   const [selectedSession, setSelectedSession] = useState("all");
-  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
-  const [passwordSuccessBanner, setPasswordSuccessBanner] = useState("");
   const [bookings, setBookings] = useState(() => {
     try {
       const savedBookings = JSON.parse(window.localStorage.getItem(bookingsStorageKey) || "[]");
@@ -141,41 +138,12 @@ export default function Dashboard() {
                     <span className="doctor-chip-meta">{doctor.specialty || "Clinic"} {doctor.bookingNumber ? `· ${doctor.bookingNumber}` : ""}</span>
                   </div>
                 </div>
-
-                <button
-                  type="button"
-                  className="btn-jump-leave btn-dashboard-password"
-                  onClick={() => {
-                    setPasswordSuccessBanner("");
-                    setIsPasswordModalOpen(true);
-                  }}
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                  </svg>
-                  <span>Update Password</span>
-                </button>
               </div>
             </div>
           </div>
         </header>
 
         <section className="doctor-portal-container doctor-portal-section bookings-dashboard">
-          {passwordSuccessBanner && (
-            <div className="dr-status-message success dashboard-alert-dismissible" role="status">
-              <span>{passwordSuccessBanner}</span>
-              <button
-                type="button"
-                className="dashboard-alert-close"
-                onClick={() => setPasswordSuccessBanner("")}
-                aria-label="Dismiss notification"
-              >
-                &times;
-              </button>
-            </div>
-          )}
-
           <article className="doc-panel bookings-panel">
             <div className="doc-panel-header">
               <div>
@@ -225,13 +193,6 @@ export default function Dashboard() {
           </article>
         </section>
       </main>
-
-      {isPasswordModalOpen && (
-        <UpdatePasswordModal
-          onClose={() => setIsPasswordModalOpen(false)}
-          onSuccess={(message) => setPasswordSuccessBanner(message)}
-        />
-      )}
     </div>
   );
 }
