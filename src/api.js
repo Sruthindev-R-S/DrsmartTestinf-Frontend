@@ -236,6 +236,15 @@ export function loginDoctor(credentials) {
   });
 }
 
+export function forgotDoctorPassword(email) {
+  return request("/dr/forget-password", {
+    method: "POST",
+    body: {
+      email: String(email || "").trim(),
+    },
+  });
+}
+
 export function findDoctorByPhone(phone) {
   return request(`/find-doctor?doctor_phone=${encodeURIComponent(phone)}`, {
     method: "GET",

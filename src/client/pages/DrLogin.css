@@ -187,6 +187,44 @@
   font-size: 0.82rem;
 }
 
+.dr-form-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 6px;
+}
+
+.dr-form-label-row label {
+  margin-bottom: 0;
+}
+
+.dr-forgot-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #2e7d61;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.dr-forgot-link:hover {
+  color: #1b4d3e;
+  text-decoration: underline;
+}
+
+.dr-forgot-note {
+  margin: 0 0 18px;
+  font-size: 0.93rem;
+  line-height: 1.55;
+  color: #4b5563;
+}
+
 .dr-form-group input,
 .dr-form-group select {
   width: 100%;
@@ -576,6 +614,18 @@ html.dark-theme .dr-form-group label {
 
 html.dark-theme .dr-form-group label span {
   color: #8da399;
+}
+
+html.dark-theme .dr-forgot-link {
+  color: #8fc4a9;
+}
+
+html.dark-theme .dr-forgot-link:hover {
+  color: #a3d7be;
+}
+
+html.dark-theme .dr-forgot-note {
+  color: #cbd5e1;
 }
 
 html.dark-theme .dr-form-group input,

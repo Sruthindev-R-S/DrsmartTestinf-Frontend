@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Navbar from "../../components/Navbar";
 import TimeSlotSelector from "../components/TimeSlotSelector";
 import { saveDoctorProfile } from "../data/doctorProfile";
-import { loginDoctor, registerDoctor, verifyDoctorEmail } from "../../api";
+import { forgotDoctorPassword, loginDoctor, registerDoctor, verifyDoctorEmail } from "../../api";
 import { getNextSuggestedTimeRange } from "../../utils/timeSlot";
 import "./DrLogin.css";
 
@@ -24,6 +24,13 @@ export default function DrLogin() {
   const [verifyOtp, setVerifyOtp] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
   const [showVerifyModal, setShowVerifyModal] = useState(false);
+
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotStatus, setForgotStatus] = useState("");
+  const [forgotError, setForgotError] = useState("");
+  const [isSendingReset, setIsSendingReset] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
 
   const [regName, setRegName] = useState("");
   const [regEmail, setRegEmail] = useState("");
@@ -109,6 +116,62 @@ export default function DrLogin() {
       setLoginError(err.message || "Invalid OTP verification code.");
     } finally {
       setIsVerifying(false);
+    }
+  }
+
+  function handleOpenForgotPassword() {
+    setForgotEmail(loginEmail.trim());
+    setForgotError("");
+    setForgotStatus("");
+    setLoginError("");
+    setLoginStatus("");
+    setResetSent(false);
+    setShowForgotPassword(true);
+  }
+
+  function handleBackToLogin({ prefillEmail = false } = {}) {
+    setShowForgotPassword(false);
+    setForgotError("");
+    if (prefillEmail && forgotEmail.trim()) {
+      setLoginEmail(forgotEmail.trim());
+      setLoginPassword("");
+      setLoginError("");
+      setLoginStatus("Check your email for the new 8-digit password and sign in below.");
+    } else {
+      setForgotStatus("");
+    }
+  }
+
+  async function handleForgotPasswordSubmit(e) {
+    e.preventDefault();
+    setForgotError("");
+    setForgotStatus("");
+
+    const email = forgotEmail.trim();
+    if (!email) {
+      setForgotError("Please enter your registered email address.");
+      return;
+    }
+    if (email.length > 320) {
+      setForgotError("Email address must be 320 characters or fewer.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setForgotError("Please enter a valid email address.");
+      return;
+    }
+
+    setIsSendingReset(true);
+    try {
+      const response = await forgotDoctorPassword(email);
+      setForgotStatus(response?.message || "New 8-digit password sent to email successfully");
+      setLoginEmail(email);
+      setLoginPassword("");
+      setResetSent(true);
+    } catch (err) {
+      setForgotError(err.message || "Unable to send password reset email.");
+    } finally {
+      setIsSendingReset(false);
     }
   }
 
@@ -228,7 +291,10 @@ export default function DrLogin() {
                 className={`dr-tab-btn ${activeTab === "login" ? "active" : ""}`}
                 onClick={() => {
                   setActiveTab("login");
+                  setShowVerifyModal(false);
+                  setShowForgotPassword(false);
                   setLoginError("");
+                  setForgotError("");
                 }}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -246,7 +312,10 @@ export default function DrLogin() {
                 className={`dr-tab-btn ${activeTab === "register" ? "active" : ""}`}
                 onClick={() => {
                   setActiveTab("register");
+                  setShowVerifyModal(false);
+                  setShowForgotPassword(false);
                   setRegError("");
+                  setForgotError("");
                 }}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -315,6 +384,109 @@ export default function DrLogin() {
                   </div>
                 </form>
               </div>
+            ) : showForgotPassword ? (
+              <div className="dr-login-form-wrapper">
+                <div className="dr-form-intro">
+                  <h3>Reset Doctor Password</h3>
+                  <p>Enter your registered email address to receive a new 8-digit password.</p>
+                </div>
+
+                {forgotError && (
+                  <div className="dr-status-message error" role="alert">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="8" x2="12" y2="12" />
+                      <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    <span>{forgotError}</span>
+                  </div>
+                )}
+
+                {forgotStatus && !forgotError && (
+                  <div className="dr-status-message success" role="status">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span>{forgotStatus}</span>
+                  </div>
+                )}
+
+                {resetSent ? (
+                  <div>
+                    <p className="dr-forgot-note">
+                      A new 8-digit password has been emailed to <strong>{forgotEmail.trim()}</strong>. Use it to sign in to your clinic dashboard.
+                    </p>
+
+                    <button
+                      type="button"
+                      className="dr-submit-btn"
+                      onClick={() => handleBackToLogin({ prefillEmail: true })}
+                    >
+                      Proceed to Doctor Sign In
+                    </button>
+
+                    <div className="dr-card-footer">
+                      <button
+                        type="button"
+                        className="btn-link-action"
+                        onClick={() => {
+                          setResetSent(false);
+                          setForgotStatus("");
+                          setForgotError("");
+                        }}
+                      >
+                        Resend or try another email
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-link-action"
+                        onClick={() => handleBackToLogin({ prefillEmail: true })}
+                      >
+                        Back to Sign In
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <form onSubmit={handleForgotPasswordSubmit}>
+                    <div className="dr-form-group">
+                      <label htmlFor="forgot-email">
+                        Registered Email Address <span style={{ color: "#dc2626" }}>*</span>
+                      </label>
+                      <input
+                        id="forgot-email"
+                        type="email"
+                        maxLength={320}
+                        autoComplete="email"
+                        placeholder="Enter your registered email address"
+                        value={forgotEmail}
+                        onChange={(e) => setForgotEmail(e.target.value)}
+                        required
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="dr-submit-btn"
+                      disabled={isSendingReset}
+                    >
+                      {isSendingReset ? "Sending Password..." : "Send New 8-Digit Password"}
+                    </button>
+
+                    <div className="dr-card-footer">
+                      <p className="dr-switch-prompt">
+                        Remembered your password?{" "}
+                        <button
+                          type="button"
+                          className="btn-link-action"
+                          onClick={() => handleBackToLogin()}
+                        >
+                          Back to Sign In
+                        </button>
+                      </p>
+                    </div>
+                  </form>
+                )}
+              </div>
             ) : activeTab === "login" ? (
               <div className="dr-login-form-wrapper">
                 <div className="dr-form-intro">
@@ -372,9 +544,18 @@ export default function DrLogin() {
                   </div>
 
                   <div className="dr-form-group">
-                    <label htmlFor="login-password">
-                      Password <span style={{ color: "#dc2626" }}>*</span>
-                    </label>
+                    <div className="dr-form-label-row">
+                      <label htmlFor="login-password">
+                        Password <span style={{ color: "#dc2626" }}>*</span>
+                      </label>
+                      <button
+                        type="button"
+                        className="dr-forgot-link"
+                        onClick={handleOpenForgotPassword}
+                      >
+                        Forgot password?
+                      </button>
+                    </div>
                     <input
                       id="login-password"
                       type="password"
