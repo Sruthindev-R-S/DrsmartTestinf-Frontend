@@ -14,9 +14,9 @@ const initialForm = {
   phone: "",
   password: "",
   confirmPassword: "",
-  qualifications: ["MBBS, MD"],
-  times: ["09:00 AM - 12:00 PM"],
-  wdates: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+  qualifications: [""],
+  times: [""],
+  wdates: [],
   dailyPatientCount: "",
 };
 
@@ -199,7 +199,7 @@ export default function DrAdd() {
                     id="reg-otp"
                     type="text"
                     maxLength={6}
-                    placeholder="e.g. 4829"
+                    placeholder="Enter 4-digit OTP"
                     value={otp}
                     onChange={(e) => setOtp(e.target.value)}
                     required
@@ -235,7 +235,7 @@ export default function DrAdd() {
                     id="reg-name"
                     name="name"
                     type="text"
-                    placeholder="e.g. Dr. Sarah Johnson"
+                    placeholder="Enter full name"
                     value={formData.name}
                     onChange={handleChange}
                     required
@@ -251,7 +251,7 @@ export default function DrAdd() {
                       id="reg-email"
                       name="email"
                       type="email"
-                      placeholder="doctor@hospital.org"
+                      placeholder="Enter email address"
                       value={formData.email}
                       onChange={handleChange}
                       required
@@ -266,7 +266,7 @@ export default function DrAdd() {
                       id="reg-phone"
                       name="phone"
                       type="tel"
-                      placeholder="e.g. +1234567890"
+                      placeholder="Enter phone number"
                       value={formData.phone}
                       onChange={handleChange}
                       required
@@ -314,7 +314,7 @@ export default function DrAdd() {
                     <div className="dynamic-entry-row" key={`qual-${index}`}>
                       <input
                         type="text"
-                        placeholder="e.g. MBBS, MD - Cardiology"
+                        placeholder="Enter medical qualification"
                         value={qual}
                         onChange={(event) => updateEntry("qualifications", index, event.target.value)}
                         required
@@ -383,7 +383,7 @@ export default function DrAdd() {
                     type="number"
                     min="1"
                     step="1"
-                    placeholder="e.g. 25"
+                    placeholder="Enter daily patient limit"
                     value={formData.dailyPatientCount}
                     onChange={handleChange}
                     required

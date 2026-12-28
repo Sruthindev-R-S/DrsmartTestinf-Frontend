@@ -299,7 +299,7 @@ export default function UserProfile() {
                       id="family-member-name"
                       name="name"
                       type="text"
-                      placeholder="e.g. Maya Thomas"
+                      placeholder="Enter full name"
                       value={profileForm.name}
                       onChange={handleProfileChange}
                       required
@@ -314,7 +314,7 @@ export default function UserProfile() {
                       type="number"
                       min="0"
                       max="125"
-                      placeholder="e.g. 26"
+                      placeholder="Enter age"
                       value={profileForm.age}
                       onChange={handleProfileChange}
                       required
@@ -327,7 +327,7 @@ export default function UserProfile() {
                       id="family-member-phone"
                       name="phone"
                       type="tel"
-                      placeholder="e.g. +91 9876543210"
+                      placeholder="Enter mobile number"
                       value={profileForm.phone}
                       onChange={handleProfileChange}
                       required

@@ -107,10 +107,10 @@ function getInitialDoctor() {
     const sessionTimes = stored.sessionTimes?.length ? stored.sessionTimes : ["09:00 - 12:00", "14:00 - 17:00"];
     return {
       id: stored.id || 1,
-      bookingNumber: stored.bookingNumber || stored.phoneNumber || "DR-001",
+      bookingNumber: stored.bookingNumber || stored.phoneNumber || "",
       name: stored.name,
-      specialty: stored.specialty || "General Physician",
-      qualifications: stored.qualifications || "MBBS, MD",
+      specialty: stored.specialty || "",
+      qualifications: stored.qualifications || "",
       phone: stored.phoneNumber || "",
       workingDays,
       sessionTimes,
@@ -297,13 +297,13 @@ export default function BookingPage() {
         const sessionTimes = parseArrayField(doctorData.consultation_time || doctorData.session_times);
         const quals = Array.isArray(doctorData.medical_qualifications)
           ? doctorData.medical_qualifications.join(", ")
-          : doctorData.medical_qualifications || "MBBS";
+          : doctorData.medical_qualifications || "";
 
         applyDoctor({
           id: doctorData.id || 1,
           bookingNumber: doctorData.phone_number || query,
           name: doctorData.name,
-          specialty: doctorData.specialty || "Medical Practitioner",
+          specialty: doctorData.specialty || "",
           qualifications: quals,
           phone: doctorData.phone_number || query,
           workingDays: workingDays.length ? workingDays : ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
@@ -323,10 +323,10 @@ export default function BookingPage() {
       ) {
         applyDoctor({
           id: stored.id || 1,
-          bookingNumber: stored.phoneNumber || "DR-001",
+          bookingNumber: stored.phoneNumber || "",
           name: stored.name,
-          specialty: stored.specialty || "General Physician",
-          qualifications: stored.qualifications || "MBBS, MD",
+          specialty: stored.specialty || "",
+          qualifications: stored.qualifications || "",
           phone: stored.phoneNumber || "",
           workingDays: stored.workingDays?.length ? stored.workingDays : ["Monday", "Tuesday", "Wednesday"],
           sessionTimes: stored.sessionTimes?.length ? stored.sessionTimes : ["09:00 - 12:00", "14:00 - 17:00"],
@@ -388,8 +388,12 @@ export default function BookingPage() {
         return;
       }
       finalName = profile.name;
-      finalAge = Number(profile.age) || 29;
+      finalAge = Number(profile.age);
       finalPhone = profile.phone_number || profile.phone || "";
+      if (!Number.isFinite(finalAge) || finalAge <= 0) {
+        setBookingError("Selected profile does not have a valid age.");
+        return;
+      }
     }
 
     setIsBooking(true);
@@ -557,7 +561,7 @@ export default function BookingPage() {
                       <div className="search-input-group">
                         <input
                           type="text"
-                          placeholder="Enter doctor phone number (e.g. 9876543210)"
+                          placeholder="Enter doctor phone number"
                           value={searchTerm}
                           onChange={(e) => setSearchTerm(e.target.value)}
                           onKeyDown={(e) => {
@@ -595,9 +599,9 @@ export default function BookingPage() {
                             <div>
                               <h4 className="doctor-details-title">{selectedDoctor.name}</h4>
                               <p className="doctor-meta-line">
-                                <span className="doctor-badge-pill">{selectedDoctor.specialty}</span>
-                                <span className="doctor-ref-pill">Phone: {selectedDoctor.phone}</span>
-                                <span>&bull; {selectedDoctor.qualifications}</span>
+                                {selectedDoctor.specialty && <span className="doctor-badge-pill">{selectedDoctor.specialty}</span>}
+                                {selectedDoctor.phone && <span className="doctor-ref-pill">Phone: {selectedDoctor.phone}</span>}
+                                {selectedDoctor.qualifications && <span>&bull; {selectedDoctor.qualifications}</span>}
                               </p>
                             </div>
                           </div>
@@ -763,7 +767,7 @@ export default function BookingPage() {
                           <input
                             id="custom-patient-name"
                             type="text"
-                            placeholder="e.g. Maya Thomas"
+                            placeholder="Enter patient full name"
                             value={customName}
                             onChange={(e) => setCustomName(e.target.value)}
                             required
@@ -775,7 +779,7 @@ export default function BookingPage() {
                           <input
                             id="custom-patient-age"
                             type="number"
-                            placeholder="e.g. 25"
+                            placeholder="Enter age"
                             min="1"
                             max="125"
                             value={customAge}
@@ -789,7 +793,7 @@ export default function BookingPage() {
                           <input
                             id="custom-patient-phone"
                             type="tel"
-                            placeholder="e.g. +91 98765 43210"
+                            placeholder="Enter phone number"
                             value={customPhone}
                             onChange={(e) => setCustomPhone(e.target.value)}
                             required

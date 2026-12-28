@@ -107,10 +107,10 @@ function getInitialGuestDoctor() {
     const sessionTimes = stored.sessionTimes?.length ? stored.sessionTimes : ["09:00 - 12:00", "14:00 - 17:00"];
     return {
       id: stored.id || 1,
-      bookingNumber: stored.bookingNumber || stored.phoneNumber || "DR-001",
+      bookingNumber: stored.bookingNumber || stored.phoneNumber || "",
       name: stored.name,
-      specialty: stored.specialty || "General Physician",
-      qualifications: stored.qualifications || "MBBS, MD",
+      specialty: stored.specialty || "",
+      qualifications: stored.qualifications || "",
       phone: stored.phoneNumber || "",
       workingDays,
       sessionTimes,
@@ -171,12 +171,12 @@ export default function GuestBooking() {
         const sessionTimes = parseArrayField(doctorData.consultation_time || doctorData.session_times);
         const quals = Array.isArray(doctorData.medical_qualifications)
           ? doctorData.medical_qualifications.join(", ")
-          : doctorData.medical_qualifications || "MBBS";
+          : doctorData.medical_qualifications || "";
 
         const loadedDoc = {
           id: doctorData.id || 1,
           name: doctorData.name,
-          specialty: doctorData.specialty || "Medical Practitioner",
+          specialty: doctorData.specialty || "",
           bookingNumber: doctorData.phone_number || query,
           qualifications: quals,
           phone: doctorData.phone_number || query,
@@ -208,9 +208,9 @@ export default function GuestBooking() {
         const docObj = {
           id: stored.id || 1,
           name: stored.name,
-          specialty: stored.specialty || "General Physician",
-          bookingNumber: stored.phoneNumber || "DR-001",
-          qualifications: stored.qualifications || "MBBS, MD",
+          specialty: stored.specialty || "",
+          bookingNumber: stored.phoneNumber || "",
+          qualifications: stored.qualifications || "",
           phone: stored.phoneNumber || "",
           workingDays,
           sessionTimes,
@@ -419,7 +419,7 @@ export default function GuestBooking() {
                       <input
                         id="doctor-booking-number"
                         type="text"
-                        placeholder="e.g. 9876543210"
+                        placeholder="Enter doctor phone number"
                         value={bookingNumber}
                         onChange={(e) => setBookingNumber(e.target.value)}
                         onKeyDown={(e) => {
@@ -456,7 +456,9 @@ export default function GuestBooking() {
                         <div className="doctor-text-wrap">
                           <strong className="doctor-name">{doctor.name}</strong>
                           <span className="doctor-spec">
-                            {doctor.specialty} &bull; {doctor.qualifications} &bull; <em>Phone: {doctor.phone}</em>
+                            {[doctor.specialty, doctor.qualifications].filter(Boolean).join(" • ")}
+                            {(doctor.specialty || doctor.qualifications) && doctor.phone ? " • " : ""}
+                            {doctor.phone ? <em>Phone: {doctor.phone}</em> : null}
                           </span>
                         </div>
                       </div>
@@ -562,7 +564,7 @@ export default function GuestBooking() {
                     <input
                       id="patient-name"
                       type="text"
-                      placeholder="e.g. John Doe"
+                      placeholder="Enter patient full name"
                       value={patientName}
                       onChange={(e) => setPatientName(e.target.value)}
                       required
@@ -577,7 +579,7 @@ export default function GuestBooking() {
                       <input
                         id="patient-age"
                         type="number"
-                        placeholder="e.g. 28"
+                        placeholder="Enter age"
                         min="1"
                         max="125"
                         value={patientAge}
@@ -593,7 +595,7 @@ export default function GuestBooking() {
                       <input
                         id="patient-phone"
                         type="tel"
-                        placeholder="e.g. +91 9876543210"
+                        placeholder="Enter phone number"
                         value={patientPhone}
                         onChange={(e) => setPatientPhone(e.target.value)}
                         required

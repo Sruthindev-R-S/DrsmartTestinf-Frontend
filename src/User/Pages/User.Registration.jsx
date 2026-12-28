@@ -140,7 +140,7 @@ export default function UserRegistration() {
                     id="user-name"
                     name="name"
                     type="text"
-                    placeholder="e.g. John Doe"
+                    placeholder="Enter full name"
                     value={formData.name}
                     onChange={handleChange}
                     required
@@ -157,7 +157,7 @@ export default function UserRegistration() {
                     type="number"
                     min="1"
                     max="125"
-                    placeholder="e.g. 29"
+                    placeholder="Enter age"
                     value={formData.age}
                     onChange={handleChange}
                     required
@@ -175,7 +175,7 @@ export default function UserRegistration() {
                     name="email"
                     type="email"
                     autoComplete="email"
-                    placeholder="john@example.com"
+                    placeholder="Enter email address"
                     value={formData.email}
                     onChange={handleChange}
                     required
@@ -191,7 +191,7 @@ export default function UserRegistration() {
                     name="phone"
                     type="tel"
                     autoComplete="tel"
-                    placeholder="+91 9876543210"
+                    placeholder="Enter mobile number"
                     value={formData.phone}
                     onChange={handleChange}
                     required

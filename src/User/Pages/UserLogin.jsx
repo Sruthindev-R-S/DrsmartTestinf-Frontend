@@ -35,7 +35,7 @@ export default function UserLogin() {
       const profile = {
         id: user.id || `profile-${Date.now()}`,
         name: user.name || "Patient",
-        age: user.age || 29,
+        age: user.age ?? "",
         email: user.email || email.trim(),
         phone: user.phone_number || "",
       };
@@ -120,7 +120,7 @@ export default function UserLogin() {
                   id="user-login-email"
                   type="email"
                   autoComplete="email"
-                  placeholder="e.g. user@example.com"
+                  placeholder="Enter your email address"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   required

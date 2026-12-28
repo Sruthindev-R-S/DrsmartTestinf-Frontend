@@ -107,8 +107,8 @@ export default function UserBookings() {
                   const isCheckedIn = checkedInIds[booking.id] || String(booking.status).toLowerCase() === "arrived";
                   const patientName = booking.patient_name || booking.profile?.name || "Patient";
                   const patientAge = booking.patient_age || booking.profile?.age ? `(Age ${booking.patient_age || booking.profile?.age})` : "";
-                  const doctorId = booking.doctor_id || booking.doctorId || "DR-00124";
-                  const doctorName = booking.doctor_name || booking.doctor || "General Practitioner";
+                  const doctorId = booking.doctor_id || booking.doctorId || "";
+                  const doctorName = booking.doctor_name || booking.doctor || "Doctor";
                   const bookingTime = booking.booking_time || booking.time || "Regular Slot";
                   const bookingDate = booking.booking_date || booking.bookingDate || booking.day || "Scheduled";
 
@@ -124,7 +124,7 @@ export default function UserBookings() {
                           </div>
                           <div>
                             <h3 className="booking-doctor-name">{doctorName}</h3>
-                            <span className="booking-doctor-id">Ref: {doctorId}</span>
+                            {doctorId && <span className="booking-doctor-id">Ref: {doctorId}</span>}
                           </div>
                         </div>
                       </div>

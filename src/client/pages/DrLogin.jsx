@@ -30,9 +30,9 @@ export default function DrLogin() {
   const [regPhone, setRegPhone] = useState("");
   const [regPassword, setRegPassword] = useState("");
   const [regConfirmPassword, setRegConfirmPassword] = useState("");
-  const [regQualifications, setRegQualifications] = useState(["MBBS, MD"]);
-  const [regWorkingDays, setRegWorkingDays] = useState(["Monday", "Tuesday", "Wednesday", "Friday"]);
-  const [regTimes, setRegTimes] = useState(["10:00 AM - 02:00 PM"]);
+  const [regQualifications, setRegQualifications] = useState([""]);
+  const [regWorkingDays, setRegWorkingDays] = useState([]);
+  const [regTimes, setRegTimes] = useState([""]);
   const [activeSlotPicker, setActiveSlotPicker] = useState(null);
   const [regDailyPatientCount, setRegDailyPatientCount] = useState("");
   const [regStatus, setRegStatus] = useState("");
@@ -289,7 +289,7 @@ export default function DrLogin() {
                       id="modal-otp"
                       type="text"
                       maxLength={6}
-                      placeholder="e.g. 4829"
+                      placeholder="Enter 4-digit code"
                       value={verifyOtp}
                       onChange={(e) => setVerifyOtp(e.target.value)}
                       required
@@ -349,7 +349,7 @@ export default function DrLogin() {
                         id="login-email"
                         type="email"
                         autoComplete="email"
-                        placeholder="sarah.johnson@example.com"
+                        placeholder="Enter your email address"
                         value={loginEmail}
                         onChange={(e) => setLoginEmail(e.target.value)}
                         required
@@ -364,7 +364,7 @@ export default function DrLogin() {
                         id="login-phone"
                         type="tel"
                         autoComplete="tel"
-                        placeholder="e.g. +1234567890"
+                        placeholder="Enter your phone number"
                         value={loginPhone}
                         onChange={(e) => setLoginPhone(e.target.value)}
                       />
@@ -443,7 +443,7 @@ export default function DrLogin() {
                     <input
                       id="reg-name"
                       type="text"
-                      placeholder="e.g. Dr. Sarah Johnson"
+                      placeholder="Enter doctor full name"
                       value={regName}
                       onChange={(e) => setRegName(e.target.value)}
                       required
@@ -458,7 +458,7 @@ export default function DrLogin() {
                       <input
                         id="reg-email"
                         type="email"
-                        placeholder="doctor@clinic.com"
+                        placeholder="Enter email address"
                         value={regEmail}
                         onChange={(e) => setRegEmail(e.target.value)}
                         required
@@ -472,7 +472,7 @@ export default function DrLogin() {
                       <input
                         id="reg-phone"
                         type="tel"
-                        placeholder="e.g. +1234567890"
+                        placeholder="Enter contact phone number"
                         value={regPhone}
                         onChange={(e) => setRegPhone(e.target.value)}
                         required
@@ -518,7 +518,7 @@ export default function DrLogin() {
                       <div className="dynamic-entry-row" key={`qual-${idx}`}>
                         <input
                           type="text"
-                          placeholder="e.g. MBBS, MD - Cardiology"
+                          placeholder="Enter medical qualification"
                           value={qual}
                           onChange={(e) => handleUpdateQualification(idx, e.target.value)}
                           required
@@ -575,7 +575,7 @@ export default function DrLogin() {
                       type="number"
                       min="1"
                       step="1"
-                      placeholder="e.g. 25"
+                      placeholder="Enter daily patient limit"
                       value={regDailyPatientCount}
                       onChange={(e) => setRegDailyPatientCount(e.target.value)}
                       required

@@ -21,7 +21,7 @@ function getSessionOptions(doctor, bookings) {
 }
 
 export default function Dashboard() {
-  const [doctor] = useState(() => getStoredDoctorProfile() || { name: "Doctor", specialty: "General Medicine", bookingNumber: "" });
+  const [doctor] = useState(() => getStoredDoctorProfile() || { name: "Doctor", specialty: "", bookingNumber: "" });
   const [selectedDate, setSelectedDate] = useState("all");
   const [selectedSession, setSelectedSession] = useState("all");
   const [bookings, setBookings] = useState(() => {

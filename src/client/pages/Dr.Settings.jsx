@@ -365,7 +365,7 @@ export default function SettingsDr() {
                 </div>
                 <div>
                   <h2 className="settings-header-name">{doctor.name || "Doctor Profile"}</h2>
-                  <p className="settings-header-role">{doctor.specialty || "Medical Practitioner"} · {doctor.qualifications || "MBBS"}</p>
+                  <p className="settings-header-role">{[doctor.specialty || "Medical Practitioner", doctor.qualifications].filter(Boolean).join(" · ")}</p>
                   <span className="settings-header-ref">Clinic Ref: {doctor.bookingNumber || "Assigned by server"}</span>
                 </div>
               </div>
@@ -442,11 +442,11 @@ export default function SettingsDr() {
                   </div>
                   <div className="settings-group">
                     <label htmlFor="doctor-qualifications">Professional Qualifications</label>
-                    <input id="doctor-qualifications" type="text" value={form.qualifications} onChange={(event) => setField("qualifications", event.target.value)} readOnly={!isEditing} placeholder="e.g. MBBS, MD" />
+                    <input id="doctor-qualifications" type="text" value={form.qualifications} onChange={(event) => setField("qualifications", event.target.value)} readOnly={!isEditing} placeholder={isEditing ? "Enter qualifications" : undefined} />
                   </div>
                   <div className="settings-group">
                     <label htmlFor="doctor-specialty">Specialty / Department</label>
-                    <input id="doctor-specialty" type="text" maxLength={120} value={form.specialty} onChange={(event) => setField("specialty", event.target.value)} readOnly={!isEditing} placeholder="e.g. General Medicine" />
+                    <input id="doctor-specialty" type="text" maxLength={120} value={form.specialty} onChange={(event) => setField("specialty", event.target.value)} readOnly={!isEditing} placeholder={isEditing ? "Enter specialty" : undefined} />
                   </div>
                 </div>
 
