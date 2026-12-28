@@ -3904,3 +3904,220 @@ html.dark-theme .leave-cal-day:disabled {
   background-color: #111918;
   color: #64748b;
 }
+
+.btn-dashboard-password {
+  white-space: nowrap;
+}
+
+.dashboard-alert-dismissible {
+  justify-content: space-between;
+}
+
+.dashboard-alert-close {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+  opacity: 0.75;
+}
+
+.dashboard-alert-close:hover {
+  opacity: 1;
+}
+
+.portal-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 22, 0.56);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1200;
+}
+
+.portal-modal-card {
+  width: 100%;
+  max-width: 480px;
+  background-color: #ffffff;
+  border: 1.5px solid var(--border-color, #e5e7eb);
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 24px 48px rgba(15, 23, 22, 0.22);
+  box-sizing: border-box;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+
+.portal-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.portal-modal-title {
+  margin: 0 0 4px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #111827;
+}
+
+.portal-modal-subtitle {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #64748b;
+}
+
+.portal-modal-close {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 140ms ease;
+}
+
+.portal-modal-close:hover:not(:disabled) {
+  background: #e2e8f0;
+  color: #111827;
+}
+
+.portal-modal-close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.portal-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.required-star {
+  color: #dc2626;
+}
+
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrap input {
+  width: 100%;
+  padding-right: 64px;
+}
+
+.btn-password-toggle {
+  position: absolute;
+  right: 8px;
+  background: #f1f5f9;
+  border: 1px solid #d1d5db;
+  color: #374151;
+  border-radius: 6px;
+  padding: 4px 9px;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.btn-password-toggle:hover:not(:disabled) {
+  background: #e2e8f0;
+  color: #111827;
+}
+
+.btn-password-toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.portal-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #f1f5f9;
+}
+
+html.dark-theme .portal-modal-card {
+  background-color: #1b2624;
+  border-color: #344340;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+}
+
+html.dark-theme .portal-modal-header,
+html.dark-theme .portal-modal-actions {
+  border-color: #263832;
+}
+
+html.dark-theme .portal-modal-title {
+  color: #f5faf7;
+}
+
+html.dark-theme .portal-modal-subtitle {
+  color: #aabbb5;
+}
+
+html.dark-theme .portal-modal-close {
+  background-color: #15221f;
+  border-color: #344340;
+  color: #cbd5e1;
+}
+
+html.dark-theme .portal-modal-close:hover:not(:disabled) {
+  background-color: #263832;
+  color: #f5faf7;
+}
+
+html.dark-theme .btn-password-toggle {
+  background-color: #1b2624;
+  border-color: #3d504b;
+  color: #cbd5e1;
+}
+
+html.dark-theme .btn-password-toggle:hover:not(:disabled) {
+  background-color: #263832;
+  color: #f5faf7;
+}
+
+@media (max-width: 640px) {
+  .portal-modal-backdrop {
+    padding: 14px;
+  }
+
+  .portal-modal-card {
+    padding: 20px 16px;
+    border-radius: 16px;
+  }
+
+  .portal-modal-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .portal-modal-actions > button {
+    width: 100%;
+  }
+}

@@ -245,6 +245,26 @@ export function forgotDoctorPassword(email) {
   });
 }
 
+export function changeDoctorPassword(passwordData = {}) {
+  const body = {
+    current_password: passwordData.current_password,
+    new_password: passwordData.new_password,
+  };
+
+  if (
+    passwordData.confirm_password !== undefined &&
+    passwordData.confirm_password !== null &&
+    passwordData.confirm_password !== ""
+  ) {
+    body.confirm_password = passwordData.confirm_password;
+  }
+
+  return request("/dr/change-password", {
+    method: "POST",
+    body,
+  }, "doctor");
+}
+
 export function findDoctorByPhone(phone) {
   return request(`/find-doctor?doctor_phone=${encodeURIComponent(phone)}`, {
     method: "GET",
