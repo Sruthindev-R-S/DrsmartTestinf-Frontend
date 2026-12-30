@@ -1,7 +1,6 @@
-import { useState, useEffect } from "react";
-import { bookingsStorageKey } from "../../User/data/profiles";
+import { useState } from "react";
+import { useDoctorBookings } from "../data/useDoctorBookings";
 import { getStoredDoctorProfile } from "../data/doctorProfile";
-import { findBookingsByDoctorId } from "../../api";
 import Sidebar from "../components/Sidebar";
 import "../styles/DoctorPortal.css";
 
@@ -24,53 +23,7 @@ export default function Dashboard() {
   const [doctor] = useState(() => getStoredDoctorProfile() || { name: "Doctor", specialty: "", bookingNumber: "" });
   const [selectedDate, setSelectedDate] = useState("all");
   const [selectedSession, setSelectedSession] = useState("all");
-  const [bookings, setBookings] = useState(() => {
-    try {
-      const savedBookings = JSON.parse(window.localStorage.getItem(bookingsStorageKey) || "[]");
-      return Array.isArray(savedBookings)
-        ? savedBookings.filter((booking) => !doctor.id || String(booking.doctorId) === String(doctor.id) || booking.doctorId === doctor.bookingNumber || String(booking.doctor_id) === String(doctor.id))
-        : [];
-    } catch {
-      return [];
-    }
-  });
-
-  useEffect(() => {
-    if (doctor?.id) {
-      findBookingsByDoctorId()
-        .then((data) => {
-          const list = Array.isArray(data) ? data : data?.bookings || data?.data || [];
-          if (Array.isArray(list)) {
-            setBookings(list);
-            const currentSaved = JSON.parse(window.localStorage.getItem(bookingsStorageKey) || "[]");
-            const existingOther = Array.isArray(currentSaved)
-              ? currentSaved.filter(
-                  (b) =>
-                    String(b.doctor_id) !== String(doctor.id) &&
-                    String(b.doctorId) !== String(doctor.id) &&
-                    (!doctor.bookingNumber || (b.doctorId !== doctor.bookingNumber && b.booking_number !== doctor.bookingNumber))
-                )
-              : [];
-            window.localStorage.setItem(bookingsStorageKey, JSON.stringify([...list, ...existingOther]));
-          }
-        })
-        .catch((err) => {
-          if (err?.status === 404) {
-            setBookings([]);
-            const currentSaved = JSON.parse(window.localStorage.getItem(bookingsStorageKey) || "[]");
-            const existingOther = Array.isArray(currentSaved)
-              ? currentSaved.filter(
-                  (b) =>
-                    String(b.doctor_id) !== String(doctor.id) &&
-                    String(b.doctorId) !== String(doctor.id) &&
-                    (!doctor.bookingNumber || (b.doctorId !== doctor.bookingNumber && b.booking_number !== doctor.bookingNumber))
-                )
-              : [];
-            window.localStorage.setItem(bookingsStorageKey, JSON.stringify(existingOther));
-          }
-        });
-    }
-  }, [doctor?.id, doctor?.bookingNumber]);
+  const bookings = useDoctorBookings(doctor);
 
   const dateOptions = [...new Set(bookings.map(getBookingDate).filter(Boolean))].sort().reverse();
   const sessionOptions = getSessionOptions(doctor, bookings);

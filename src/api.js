@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
 export const authTokenStorageKeys = {
   doctor: "drsmart-doctor-access-token",
   user: "drsmart-user-access-token",
@@ -28,7 +28,7 @@ export function hasAccessToken(role) {
   }
 }
 
-async function request(path, options = {}, authRole = null) {
+export async function request(path, options = {}, authRole = null) {
   const url = `${API_BASE_URL}${path}`;
   const headers = {
     accept: "*/*",

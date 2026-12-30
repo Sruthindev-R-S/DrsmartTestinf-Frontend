@@ -1,153 +1,37 @@
-import { useState, useEffect } from "react";
-import { bookingsStorageKey } from "../../User/data/profiles";
+import { useState } from "react";
+import { useDoctorBookings } from "../data/useDoctorBookings";
 import { getStoredDoctorProfile } from "../data/doctorProfile";
-import { findBookingsByDoctorId } from "../../api";
 import Sidebar from "../components/Sidebar";
 import "../styles/DoctorPortal.css";
 
 import { formatDateDisplay } from "../../utils/dateFormat";
+import { toPatient } from "../data/queue";
+
 const sessions = [
   { key: "morning", label: "9A - 12P" },
   { key: "afternoon", label: "3P - 5P" },
+  { key: "other", label: "Other times" },
 ];
-
-function getSessionKey(time) {
-  const normalizedTime = String(time || "").toUpperCase().replace(/\s/g, "");
-  if (/^(0?9|10|11)(:\d{2})?A?M?[-–]/.test(normalizedTime)) {
-    return "morning";
-  }
-  if (/^(0?3|0?4|15|16)(:\d{2})?P?M?[-–]/.test(normalizedTime)) {
-    return "afternoon";
-  }
-  return "other";
-}
 
 export default function QueuePage() {
   const [doctor] = useState(() => getStoredDoctorProfile() || { name: "Doctor", bookingNumber: "" });
   const [patientStates, setPatientStates] = useState({});
-  const [nextCallToken, setNextCallToken] = useState(null);
   const [selectedSession, setSelectedSession] = useState("morning");
+  const bookings = useDoctorBookings(doctor);
+  const patients = bookings.map(toPatient);
+  const visiblePatients = patients.filter((patient) => patient.session === selectedSession);
+  const activeCallingPatient = visiblePatients.find((patient) => patientStates[patient.key] === "calling");
+  const nextUncalledPatient = visiblePatients.find((patient) => !patientStates[patient.key]);
+  const calledCount = visiblePatients.filter((patient) => patientStates[patient.key] === "called").length;
 
-  const [patients, setPatients] = useState(() => {
-    try {
-      const savedBookings = JSON.parse(window.localStorage.getItem(bookingsStorageKey) || "[]");
-      const doctorBookings = Array.isArray(savedBookings)
-        ? savedBookings.filter((booking) => !doctor.id || String(booking.doctorId) === String(doctor.id) || booking.doctorId === doctor.bookingNumber || String(booking.doctor_id) === String(doctor.id))
-        : [];
-      return doctorBookings.map((booking, index) => ({
-        token: booking.token_number ? `#${booking.token_number}` : (booking.token || `#${String(index + 1)}`),
-        name: booking.profile?.name || booking.patient_name || booking.name || "Patient",
-        session: booking.session || getSessionKey(booking.booking_time || booking.time || booking.slot_time),
-        date: booking.bookingDate || booking.booking_date || "",
-      }));
-    } catch {
-      return [];
-    }
-  });
-
-  useEffect(() => {
-    if (doctor?.id) {
-      findBookingsByDoctorId()
-        .then((data) => {
-          const list = Array.isArray(data) ? data : data?.bookings || data?.data || [];
-          if (Array.isArray(list)) {
-            const mapped = list.map((booking, index) => ({
-              token: booking.token_number ? `#${booking.token_number}` : (booking.token || `#${String(index + 1)}`),
-              name: booking.profile?.name || booking.patient_name || booking.name || "Patient",
-              session: booking.session || getSessionKey(booking.booking_time || booking.time || booking.slot_time),
-              date: booking.bookingDate || booking.booking_date || "",
-            }));
-            setPatients(mapped);
-            const currentSaved = JSON.parse(window.localStorage.getItem(bookingsStorageKey) || "[]");
-            const existingOther = Array.isArray(currentSaved)
-              ? currentSaved.filter(
-                  (b) =>
-                    String(b.doctor_id) !== String(doctor.id) &&
-                    String(b.doctorId) !== String(doctor.id) &&
-                    (!doctor.bookingNumber || (b.doctorId !== doctor.bookingNumber && b.booking_number !== doctor.bookingNumber))
-                )
-              : [];
-            window.localStorage.setItem(bookingsStorageKey, JSON.stringify([...list, ...existingOther]));
-          }
-        })
-        .catch((err) => {
-          if (err?.status === 404) {
-            setPatients([]);
-            const currentSaved = JSON.parse(window.localStorage.getItem(bookingsStorageKey) || "[]");
-            const existingOther = Array.isArray(currentSaved)
-              ? currentSaved.filter(
-                  (b) =>
-                    String(b.doctor_id) !== String(doctor.id) &&
-                    String(b.doctorId) !== String(doctor.id) &&
-                    (!doctor.bookingNumber || (b.doctorId !== doctor.bookingNumber && b.booking_number !== doctor.bookingNumber))
-                )
-              : [];
-            window.localStorage.setItem(bookingsStorageKey, JSON.stringify(existingOther));
-          }
-        });
-    }
-  }, [doctor?.id, doctor?.bookingNumber]);
-
-  const visiblePatients = patients.filter((patient) => (patient.session || "morning") === selectedSession);
-
-  function callPatient(token) {
-    setPatientStates((currentStates) => ({ ...currentStates, [token]: "calling" }));
-    setNextCallToken(token);
-  }
-
-  function waitForPatient(token) {
-    setPatientStates((currentStates) => {
-      const nextStates = { ...currentStates };
-      delete nextStates[token];
-      return nextStates;
-    });
-    if (nextCallToken === token) {
-      setNextCallToken(null);
-    }
-  }
-
-  function finishCall(token) {
-    setPatientStates((currentStates) => ({ ...currentStates, [token]: "called" }));
-    if (nextCallToken === token) {
-      setNextCallToken(null);
-    }
-  }
-
-  function callNextPatient() {
-    const nextCandidate = visiblePatients.find((patient) => !patientStates[patient.token]);
-    if (nextCandidate) {
-      callPatient(nextCandidate.token);
-    }
+  function setStatus(key, status) {
+    setPatientStates((states) => ({ ...states, [key]: status }));
   }
 
   function finishCurrentCalling() {
-    if (!nextCallToken) return;
-    const updatedStates = { ...patientStates, [nextCallToken]: "called" };
-    const followingPatient = visiblePatients.find(
-      (patient) => patient.token !== nextCallToken && !updatedStates[patient.token]
-    );
-
-    if (followingPatient) {
-      updatedStates[followingPatient.token] = "calling";
-      setNextCallToken(followingPatient.token);
-    } else {
-      setNextCallToken(null);
-    }
-    setPatientStates(updatedStates);
+    setStatus(activeCallingPatient.key, "called");
+    if (nextUncalledPatient) setStatus(nextUncalledPatient.key, "calling");
   }
-
-  function changeSession(event) {
-    setSelectedSession(event.target.value);
-    setNextCallToken(null);
-  }
-
-  const calledCount = visiblePatients.filter((patient) => patientStates[patient.token] === "called").length;
-  const activeCallingToken = nextCallToken && patientStates[nextCallToken] === "calling"
-    ? nextCallToken
-    : visiblePatients.find((p) => patientStates[p.token] === "calling")?.token;
-
-  const activeCallingPatient = visiblePatients.find((p) => p.token === activeCallingToken);
-  const nextUncalledPatient = visiblePatients.find((patient) => !patientStates[patient.token]);
 
   return (
     <div className="doctor-portal-page">
@@ -171,7 +55,7 @@ export default function QueuePage() {
                   <span>Session</span>
                   <select
                     value={selectedSession}
-                    onChange={changeSession}
+                    onChange={(event) => setSelectedSession(event.target.value)}
                     aria-label="Select session"
                   >
                     {sessions.map((session) => (
@@ -209,20 +93,14 @@ export default function QueuePage() {
                   <button
                     type="button"
                     className="btn-queue-wait"
-                    onClick={() => waitForPatient(activeCallingPatient.token)}
+                    onClick={() => setStatus(activeCallingPatient.key, undefined)}
                   >
                     Hold / Wait
                   </button>
                   <button
                     type="button"
                     className="btn-queue-done"
-                    onClick={() => {
-                      if (nextCallToken === activeCallingPatient.token) {
-                        finishCurrentCalling();
-                      } else {
-                        finishCall(activeCallingPatient.token);
-                      }
-                    }}
+                    onClick={finishCurrentCalling}
                   >
                     Complete & Next →
                   </button>
@@ -250,7 +128,7 @@ export default function QueuePage() {
                 <button
                   type="button"
                   className="btn-call-next-hero"
-                  onClick={callNextPatient}
+                  onClick={() => setStatus(nextUncalledPatient.key, "calling")}
                   disabled={!nextUncalledPatient}
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -286,9 +164,9 @@ export default function QueuePage() {
               </thead>
               <tbody>
                 {visiblePatients.map((patient) => {
-                  const state = patientStates[patient.token];
+                  const state = patientStates[patient.key];
                   return (
-                    <tr key={patient.token}>
+                    <tr key={patient.key}>
                       <td data-label="Token No.">
                         <span className="queue-token-pill">{patient.token}</span>
                       </td>
@@ -329,7 +207,7 @@ export default function QueuePage() {
                             <button
                               type="button"
                               className="btn-remove-slot"
-                              onClick={() => waitForPatient(patient.token)}
+                              onClick={() => setStatus(patient.key, undefined)}
                               style={{ padding: "6px 12px", fontSize: "0.8rem" }}
                             >
                               Wait
@@ -337,7 +215,7 @@ export default function QueuePage() {
                             <button
                               type="button"
                               className="btn-table-call"
-                              onClick={() => finishCall(patient.token)}
+                              onClick={() => setStatus(patient.key, "called")}
                               style={{ padding: "6px 12px", fontSize: "0.8rem", backgroundColor: "#2e7d61", color: "#ffffff", borderColor: "#2e7d61" }}
                             >
                               Done ✓
@@ -347,7 +225,8 @@ export default function QueuePage() {
                           <button
                             type="button"
                             className="btn-table-call"
-                            onClick={() => callPatient(patient.token)}
+                            disabled={Boolean(activeCallingPatient)}
+                            onClick={() => setStatus(patient.key, "calling")}
                           >
                             <span>Call token →</span>
                           </button>
