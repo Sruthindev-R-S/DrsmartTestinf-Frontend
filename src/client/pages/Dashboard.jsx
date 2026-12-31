@@ -4,6 +4,7 @@ import { getStoredDoctorProfile } from "../data/doctorProfile";
 import Sidebar from "../components/Sidebar";
 import "../styles/DoctorPortal.css";
 
+import { sessionOptions } from "../data/doctorSchedule";
 import { formatDateDisplay } from "../../utils/dateFormat";
 function getBookingDate(booking) {
   return booking.booking_date || booking.bookingDate || "";
@@ -13,12 +14,6 @@ function getBookingTime(booking) {
   return booking.session || booking.booking_time || booking.time || booking.slot_time || "Unscheduled";
 }
 
-function getSessionOptions(doctor, bookings) {
-  const configuredSessions = doctor.sessionTimes || [];
-  const bookingSessions = bookings.map(getBookingTime).filter((time) => time !== "Unscheduled");
-  return [...new Set([...configuredSessions, ...bookingSessions])];
-}
-
 export default function Dashboard() {
   const [doctor] = useState(() => getStoredDoctorProfile() || { name: "Doctor", specialty: "", bookingNumber: "" });
   const [selectedDate, setSelectedDate] = useState("all");
@@ -26,7 +21,12 @@ export default function Dashboard() {
   const bookings = useDoctorBookings(doctor);
 
   const dateOptions = [...new Set(bookings.map(getBookingDate).filter(Boolean))].sort().reverse();
-  const sessionOptions = getSessionOptions(doctor, bookings);
+  const sessions = sessionOptions(
+    doctor.schedule,
+    selectedDate,
+    bookings.filter((booking) => selectedDate === "all" || getBookingDate(booking) === selectedDate)
+      .map(getBookingTime).filter((time) => time !== "Unscheduled")
+  );
   const filteredBookings = bookings.filter((booking) => {
     const matchesDate = selectedDate === "all" || getBookingDate(booking) === selectedDate;
     const matchesSession = selectedSession === "all" || getBookingTime(booking) === selectedSession;
@@ -58,7 +58,10 @@ export default function Dashboard() {
                   <span>Date</span>
                   <select
                     value={selectedDate}
-                    onChange={(event) => setSelectedDate(event.target.value)}
+                    onChange={(event) => {
+                      setSelectedDate(event.target.value);
+                      setSelectedSession("all");
+                    }}
                     aria-label="Filter bookings by date"
                   >
                     <option value="all">All dates</option>
@@ -76,7 +79,7 @@ export default function Dashboard() {
                     aria-label="Filter bookings by session time"
                   >
                     <option value="all">All sessions</option>
-                    {sessionOptions.map((session) => (
+                    {sessions.map((session) => (
                       <option value={session} key={session}>{session}</option>
                     ))}
                   </select>

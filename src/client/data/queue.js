@@ -17,6 +17,7 @@ export function toPatient(booking, index) {
   return {
     key: booking.id != null ? `booking:${booking.id}` : JSON.stringify([date, booking.session, time, token]),
     date,
+    time: time || booking.session || "Unscheduled",
     token,
     name: booking.profile?.name || booking.patient_name || booking.name || "Patient",
     session: session === "other" ? getSessionKey(time) : session,

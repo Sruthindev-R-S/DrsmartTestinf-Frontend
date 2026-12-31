@@ -4,22 +4,23 @@ import { getStoredDoctorProfile } from "../data/doctorProfile";
 import Sidebar from "../components/Sidebar";
 import "../styles/DoctorPortal.css";
 
-import { formatDateDisplay } from "../../utils/dateFormat";
+import { sessionOptions } from "../data/doctorSchedule";
+import { formatDateDisplay, getTodayIsoDate } from "../../utils/dateFormat";
 import { toPatient } from "../data/queue";
-
-const sessions = [
-  { key: "morning", label: "9A - 12P" },
-  { key: "afternoon", label: "3P - 5P" },
-  { key: "other", label: "Other times" },
-];
 
 export default function QueuePage() {
   const [doctor] = useState(() => getStoredDoctorProfile() || { name: "Doctor", bookingNumber: "" });
   const [patientStates, setPatientStates] = useState({});
-  const [selectedSession, setSelectedSession] = useState("morning");
+  const today = getTodayIsoDate();
+  const [selectedDate, setSelectedDate] = useState(today);
+  const [selectedSession, setSelectedSession] = useState("");
   const bookings = useDoctorBookings(doctor);
   const patients = bookings.map(toPatient);
-  const visiblePatients = patients.filter((patient) => patient.session === selectedSession);
+  const dates = [...new Set([today, ...patients.map((patient) => patient.date)])].sort();
+  const dailyPatients = patients.filter((patient) => patient.date === selectedDate);
+  const sessions = sessionOptions(doctor.schedule, selectedDate, dailyPatients.map((patient) => patient.time));
+  const currentSession = sessions.includes(selectedSession) ? selectedSession : sessions[0] ?? "";
+  const visiblePatients = dailyPatients.filter((patient) => patient.time === currentSession);
   const activeCallingPatient = visiblePatients.find((patient) => patientStates[patient.key] === "calling");
   const nextUncalledPatient = visiblePatients.find((patient) => !patientStates[patient.key]);
   const calledCount = visiblePatients.filter((patient) => patientStates[patient.key] === "called").length;
@@ -52,15 +53,28 @@ export default function QueuePage() {
 
               <div className="doctor-controls-box">
                 <label className="session-picker-pill">
+                  <span>Date</span>
+                  <select value={selectedDate} aria-label="Select queue date" onChange={(event) => {
+                    setSelectedDate(event.target.value);
+                    setSelectedSession("");
+                  }}>
+                    {dates.map((date) => (
+                      <option key={date} value={date}>{date ? formatDateDisplay(date) : "Undated"}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="session-picker-pill">
                   <span>Session</span>
                   <select
-                    value={selectedSession}
+                    value={currentSession}
+                    disabled={!sessions.length}
                     onChange={(event) => setSelectedSession(event.target.value)}
                     aria-label="Select session"
                   >
+                    {!sessions.length && <option value="">No sessions</option>}
                     {sessions.map((session) => (
-                      <option value={session.key} key={session.key}>
-                        {session.label}
+                      <option value={session} key={session}>
+                        {session}
                       </option>
                     ))}
                   </select>

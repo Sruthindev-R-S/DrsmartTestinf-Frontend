@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import Sidebar from "../components/Sidebar";
 import DoctorLeaveManager from "../components/DoctorLeaveManager";
-import TimeSlotSelector from "../components/TimeSlotSelector";
+import WeeklySchedule from "../components/WeeklySchedule";
 import UpdatePasswordModal from "../components/UpdatePasswordModal";
 import { getStoredDoctorProfile, normalizeDoctorProfile, saveDoctorProfile } from "../data/doctorProfile";
 import { getDoctorLeaves, getDoctorProfile, updateDoctorProfile, verifyDoctorEmail } from "../../api";
-import { getNextSuggestedTimeRange } from "../../utils/timeSlot";
+import { scheduleError, weekdays } from "../data/doctorSchedule";
 import "../styles/DoctorPortal.css";
-
-const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 function profileToForm(profile) {
   const doctor = normalizeDoctorProfile(profile);
@@ -18,8 +16,7 @@ function profileToForm(profile) {
     phoneNumber: doctor.phoneNumber,
     specialty: doctor.specialty,
     qualifications: doctor.qualifications,
-    sessionTimes: doctor.sessionTimes.length ? doctor.sessionTimes : [""],
-    workingDays: doctor.workingDays,
+    schedule: doctor.schedule,
   };
 }
 
@@ -32,6 +29,7 @@ function mergeProfileData(cachedDoctor, serverProfile) {
   const incoming = serverProfile && typeof serverProfile === "object" ? serverProfile : {};
   if ("consultation_time" in incoming || "session_times" in incoming || "sessionTimes" in incoming) {
     delete base.sessionTimes;
+    if (!("schedule" in incoming)) delete base.schedule;
   }
   if ("leave_dates" in incoming || "leaveDates" in incoming) {
     delete base.leaveDates;
@@ -48,21 +46,6 @@ function mergeProfileData(cachedDoctor, serverProfile) {
   return saveDoctorProfile({ ...base, ...incoming });
 }
 
-function normalizeLeavePayload(leaveResponse, fallbackDoctor) {
-  const normalized = normalizeDoctorProfile({
-    consultation_time: leaveResponse?.consultation_time ?? fallbackDoctor?.sessionTimes,
-    available_days: leaveResponse?.available_days ?? fallbackDoctor?.workingDays,
-    leave_dates: leaveResponse?.leave_dates ?? fallbackDoctor?.leaveDates,
-    leave_slots: leaveResponse?.leave_slots ?? fallbackDoctor?.leaveSlots,
-  });
-  return {
-    leaveDates: normalized.leaveDates,
-    leaveSlots: normalized.leaveSlots,
-    consultationTimes: normalized.sessionTimes,
-    availableDays: normalized.workingDays,
-  };
-}
-
 function buildProfileChanges(original, form) {
   const changes = {};
   if (form.name.trim() !== original.name) changes.name = form.name.trim();
@@ -76,13 +59,8 @@ function buildProfileChanges(original, form) {
     changes.medical_qualifications = qualifications;
   }
 
-  const consultationTimes = form.sessionTimes.map((item) => item.trim()).filter(Boolean);
-  if (JSON.stringify(consultationTimes) !== JSON.stringify(original.sessionTimes)) {
-    changes.consultation_time = consultationTimes;
-  }
-
-  if (JSON.stringify(form.workingDays) !== JSON.stringify(original.workingDays)) {
-    changes.available_days = form.workingDays;
+  if (weekdays.some((day) => JSON.stringify(form.schedule[day]) !== JSON.stringify(original.schedule[day]))) {
+    changes.schedule = form.schedule;
   }
   return changes;
 }
@@ -90,21 +68,11 @@ function buildProfileChanges(original, form) {
 export default function SettingsDr() {
   const [doctor, setDoctor] = useState(() => getStoredDoctorProfile() || normalizeDoctorProfile());
   const [form, setForm] = useState(() => profileToForm(getStoredDoctorProfile() || {}));
-  const [leaveSchedule, setLeaveSchedule] = useState(() => {
-    const initialDoctor = getStoredDoctorProfile() || normalizeDoctorProfile();
-    return {
-      leaveDates: initialDoctor.leaveDates,
-      leaveSlots: initialDoctor.leaveSlots,
-      consultationTimes: initialDoctor.sessionTimes,
-      availableDays: initialDoctor.workingDays,
-    };
-  });
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingLeaves, setIsLoadingLeaves] = useState(true);
   const [leaveLoadError, setLeaveLoadError] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
-  const [activeSlotPicker, setActiveSlotPicker] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [needsEmailVerification, setNeedsEmailVerification] = useState(false);
@@ -112,30 +80,14 @@ export default function SettingsDr() {
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
 
-  const syncLeaveData = useCallback((leaveData, baseDoctor, { preferBaseSchedule = false } = {}) => {
-    const syncedDoctor = mergeProfileData(baseDoctor, {
-      leave_dates: leaveData?.leave_dates,
-      leave_slots: leaveData?.leave_slots,
-      ...(!preferBaseSchedule && Array.isArray(leaveData?.consultation_time)
-        ? { consultation_time: leaveData.consultation_time }
-        : {}),
-      ...(!preferBaseSchedule && Array.isArray(leaveData?.available_days) && leaveData.available_days.length > 0
-        ? { available_days: leaveData.available_days }
-        : {}),
+  const syncLeaveData = useCallback((leaveData, baseDoctor) => {
+    const synced = mergeProfileData(baseDoctor, {
+      leave_dates: leaveData.leave_dates ?? baseDoctor.leaveDates,
+      leave_slots: leaveData.leave_slots ?? baseDoctor.leaveSlots,
+      schedule: leaveData.schedule ?? baseDoctor.schedule,
     });
-    setDoctor(syncedDoctor);
-    setLeaveSchedule(normalizeLeavePayload(
-      preferBaseSchedule
-        ? {
-            leave_dates: leaveData?.leave_dates,
-            leave_slots: leaveData?.leave_slots,
-            consultation_time: syncedDoctor.sessionTimes,
-            available_days: syncedDoctor.workingDays,
-          }
-        : leaveData,
-      syncedDoctor
-    ));
-    return syncedDoctor;
+    setDoctor(synced);
+    return synced;
   }, []);
 
   useEffect(() => {
@@ -156,12 +108,9 @@ export default function SettingsDr() {
 
       if (leaveResult.status === "fulfilled") {
         const synced = syncLeaveData(leaveResult.value, currentDoctor);
-        if (profileResult.status !== "fulfilled") {
-          setForm(profileToForm(synced));
-        }
+        setForm(profileToForm(synced));
         setLeaveLoadError("");
       } else {
-        setLeaveSchedule(normalizeLeavePayload({}, currentDoctor));
         setLeaveLoadError(leaveResult.reason?.message || "Unable to load leave schedule.");
       }
 
@@ -174,48 +123,30 @@ export default function SettingsDr() {
     };
   }, [syncLeaveData]);
 
-  const refreshLeaves = useCallback(async (baseDoctor = null, options = {}) => {
+  const refreshLeaves = useCallback(async () => {
     setIsLoadingLeaves(true);
     setLeaveLoadError("");
     try {
       const leaveData = await getDoctorLeaves();
-      const targetDoctor = baseDoctor || getStoredDoctorProfile() || normalizeDoctorProfile();
-      syncLeaveData(leaveData, targetDoctor, options);
+      const synced = syncLeaveData(leaveData, getStoredDoctorProfile() || doctor);
+      if (!isEditing) setForm(profileToForm(synced));
     } catch (requestError) {
       setLeaveLoadError(requestError?.message || "Unable to load leave schedule.");
     } finally {
       setIsLoadingLeaves(false);
     }
-  }, [syncLeaveData]);
+  }, [doctor, isEditing, syncLeaveData]);
 
-  const handleLeavesUpdated = useCallback(({ leave_dates, leave_slots }) => {
-    const baseDoctor = getStoredDoctorProfile() || doctor;
-    const updatedDoctor = mergeProfileData(baseDoctor, {
-      leave_dates,
-      leave_slots,
-    });
-    setDoctor(updatedDoctor);
-    setLeaveSchedule((currentSchedule) => ({
-      ...currentSchedule,
-      leaveDates: updatedDoctor.leaveDates,
-      leaveSlots: updatedDoctor.leaveSlots,
-    }));
-  }, [doctor]);
+  function handleLeavesUpdated(leaveData) {
+    syncLeaveData(leaveData, getStoredDoctorProfile() || doctor);
+  }
 
   function setField(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
   }
 
-  function updateList(field, index, value) {
-    setForm((current) => ({
-      ...current,
-      [field]: current[field].map((item, itemIndex) => itemIndex === index ? value : item),
-    }));
-  }
-
   function handleCancel() {
     setForm(profileToForm(doctor));
-    setActiveSlotPicker(null);
     setIsEditing(false);
     setError("");
     setStatus("");
@@ -243,18 +174,13 @@ export default function SettingsDr() {
       setError("Specialty must be 120 characters or fewer.");
       return;
     }
-    if (!form.workingDays.every((day) => weekdays.includes(day))) {
-      setError("Select valid clinic days.");
-      return;
-    }
-    if (form.workingDays.length === 0) {
-      setError("Select at least one weekly clinic day.");
-      return;
-    }
-
     const changes = buildProfileChanges(doctor, form);
+    const issue = changes.schedule && scheduleError(changes.schedule);
+    if (issue) {
+      setError(issue);
+      return;
+    }
     if (Object.keys(changes).length === 0) {
-      setActiveSlotPicker(null);
       setIsEditing(false);
       setStatus("No profile changes to save.");
       return;
@@ -270,23 +196,12 @@ export default function SettingsDr() {
       const updatedDoctor = mergeProfileData(doctor, mergedIncoming);
       setDoctor(updatedDoctor);
       setForm(profileToForm(updatedDoctor));
-      setLeaveSchedule((currentSchedule) => ({
-        ...currentSchedule,
-        consultationTimes: updatedDoctor.sessionTimes,
-        availableDays: updatedDoctor.workingDays,
-        leaveDates: updatedDoctor.leaveDates,
-        leaveSlots: updatedDoctor.leaveSlots,
-      }));
-      setActiveSlotPicker(null);
       setIsEditing(false);
       if (changes.email) {
         setNeedsEmailVerification(true);
         setStatus("Profile saved. Enter the verification code sent to your new email address.");
       } else {
         setStatus("Doctor profile updated successfully.");
-      }
-      if (changes.consultation_time || changes.available_days) {
-        refreshLeaves(updatedDoctor, { preferBaseSchedule: true });
       }
     } catch (requestError) {
       if (requestError.status === 502 && changes.email) {
@@ -296,12 +211,11 @@ export default function SettingsDr() {
           setDoctor(updatedDoctor);
           setForm(profileToForm(updatedDoctor));
         } else {
-          const updatedDoctor = mergeProfileData(doctor, { email: form.email.trim(), verified: false });
+          const updatedDoctor = mergeProfileData(doctor, { ...changes, verified: false });
           setDoctor(updatedDoctor);
           setForm(profileToForm(updatedDoctor));
         }
-        setActiveSlotPicker(null);
-      setIsEditing(false);
+        setIsEditing(false);
         setNeedsEmailVerification(true);
         setError("Your new email was saved, but the verification email could not be sent. It still needs verification.");
       } else {
@@ -336,7 +250,7 @@ export default function SettingsDr() {
     }
   }
 
-  const totalActiveLeaves = leaveSchedule.leaveDates.length + leaveSchedule.leaveSlots.length;
+  const totalActiveLeaves = doctor.leaveDates.length + doctor.leaveSlots.length;
 
   return (
     <div className="doctor-portal-page">
@@ -466,116 +380,13 @@ export default function SettingsDr() {
                   </div>
                 </div>
 
-                <div className="settings-section-divider">
-                  <h3 className="settings-section-title">Consultation Session Slots</h3>
-                  <p className="settings-section-desc">
-                    {isEditing
-                      ? "Choose start and end times from valid 12-hour columns with AM/PM."
-                      : "Configured consultation session ranges patients can book."}
-                  </p>
-                </div>
-                <div className="slot-inputs-list">
-                  {form.sessionTimes.map((sessionTime, index) => (
-                    <div className="slot-input-row" key={`session-${index}`}>
-                      <TimeSlotSelector
-                        value={sessionTime}
-                        readOnly={!isEditing}
-                        labelPrefix={`Session time ${index + 1}`}
-                        emptyPlaceholder="Select session time"
-                        openField={activeSlotPicker?.index === index ? activeSlotPicker.field : null}
-                        onOpenFieldChange={(field) =>
-                          setActiveSlotPicker((current) => {
-                            if (field) return { index, field };
-                            return current?.index === index ? null : current;
-                          })
-                        }
-                        onChange={(nextValue) => updateList("sessionTimes", index, nextValue)}
-                        onRemove={
-                          isEditing && form.sessionTimes.length > 1
-                            ? () => {
-                                setActiveSlotPicker((current) => {
-                                  if (!current) return null;
-                                  if (current.index === index) return null;
-                                  if (current.index > index) {
-                                    return { ...current, index: current.index - 1 };
-                                  }
-                                  return current;
-                                });
-                                setForm((current) => ({
-                                  ...current,
-                                  sessionTimes: current.sessionTimes.filter(
-                                    (_, itemIndex) => itemIndex !== index
-                                  ),
-                                }));
-                              }
-                            : undefined
-                        }
-                      />
-                    </div>
-                  ))}
-                </div>
-                {isEditing && (
-                  <button
-                    className="btn-add-slot"
-                    type="button"
-                    onClick={() => {
-                      const nextIndex = form.sessionTimes.length;
-                      const suggested = getNextSuggestedTimeRange(form.sessionTimes);
-                      setForm((current) => ({
-                        ...current,
-                        sessionTimes: [...current.sessionTimes, suggested],
-                      }));
-                      setActiveSlotPicker({ index: nextIndex, field: "start" });
-                    }}
-                  >
-                    + Add Session Slot
-                  </button>
-                )}
-
-                <div className="settings-section-divider settings-section-divider-split">
-                  <div>
-                    <h3 className="settings-section-title">Weekly Clinic Days</h3>
-                    <p className="settings-section-desc">
-                      {isEditing
-                        ? "Tap days below to toggle your recurring consultation schedule."
-                        : "Recurring consultation days. Click Edit Days to update."}
-                    </p>
-                  </div>
-                  {!isEditing && (
-                    <button
-                      type="button"
-                      className="btn-add-slot"
-                      onClick={() => { setError(""); setStatus(""); setIsEditing(true); }}
-                      disabled={isLoading}
-                    >
-                      Edit Days
-                    </button>
-                  )}
-                </div>
-                <div className="weekdays-toggle-grid">
-                  {weekdays.map((day) => {
-                    const checked = form.workingDays.includes(day);
-                    return (
-                      <label key={day} className={`weekday-pill-check ${checked ? "checked" : ""} ${!isEditing ? "locked" : ""}`}>
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          disabled={!isEditing}
-                          onChange={(event) => setForm((current) => {
-                            const updated = event.target.checked
-                              ? [...current.workingDays, day]
-                              : current.workingDays.filter((item) => item !== day);
-                            return {
-                              ...current,
-                              workingDays: weekdays.filter((weekday) => updated.includes(weekday)),
-                            };
-                          })}
-                        />
-                        <span>{day}</span>
-                      </label>
-                    );
-                  })}
-                </div>
+                <WeeklySchedule
+                  key={isEditing ? "edit" : "view"}
+                  schedule={form.schedule}
+                  readOnly={!isEditing}
+                  disabled={isSaving}
+                  onChange={(schedule) => setField("schedule", schedule)}
+                />
 
                 <div className="settings-action-row">
                   {isEditing ? (
@@ -596,10 +407,9 @@ export default function SettingsDr() {
           </div>
 
           <DoctorLeaveManager
-            leaveDates={leaveSchedule.leaveDates}
-            leaveSlots={leaveSchedule.leaveSlots}
-            consultationTimes={leaveSchedule.consultationTimes}
-            availableDays={leaveSchedule.availableDays}
+            leaveDates={doctor.leaveDates}
+            leaveSlots={doctor.leaveSlots}
+            schedule={doctor.schedule}
             isLoading={isLoadingLeaves}
             loadError={leaveLoadError}
             onRefreshLeaves={refreshLeaves}

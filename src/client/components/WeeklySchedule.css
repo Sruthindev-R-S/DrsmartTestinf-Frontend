@@ -1,0 +1,57 @@
+.weekly-schedule {
+  --week-accent: #21684e;
+  --week-text: #162f28;
+  --week-muted: #52665f;
+  --week-line: #d6e4de;
+  --week-tint: #f5faf7;
+  color: var(--week-text);
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: left;
+  margin-block: 20px;
+  scroll-margin-top: 90px;
+}
+.dark-theme .weekly-schedule {
+  --week-accent: #a0dfbf;
+  --week-text: #e7f0ec;
+  --week-muted: #b2c7bc;
+  --week-line: #3d5449;
+  --week-tint: #16231e;
+}
+.weekly-schedule h3 { margin: 0; font-size: 1rem; }
+.weekly-schedule p { margin: 0; color: var(--week-muted); font-size: .875rem; line-height: 1.45; }
+.weekly-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.weekly-days button, .weekly-day-header button {
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--week-accent);
+  cursor: pointer;
+  background: transparent;
+  padding: 0;
+  min-height: 38px;
+  border: 0;
+}
+.weekly-days button { border-radius: 9px; border: 1px solid var(--week-line); }
+.weekly-days button:hover { border-color: var(--week-accent); }
+.weekly-days button[aria-pressed=true] { background: #226c51; border-color: var(--week-accent); color: white; }
+.weekly-schedule button:focus-visible { outline: 2px solid var(--week-accent); outline-offset: 2px; }
+.weekly-schedule button:disabled { opacity: .55; cursor: default; }
+.weekly-day {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--week-line);
+  background: var(--week-tint);
+}
+.weekly-day-header, .weekly-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.weekly-day-header { justify-content: space-between; font-size: .93rem; margin-bottom: 8px; }
+.weekly-day-header button:hover { text-decoration: underline; }
+.weekly-times { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.weekly-schedule .weekly-error { color: #b42318; margin-top: 8px; }
+.dark-theme .weekly-schedule .weekly-error { color: #fca5a5; }
+@media (max-width: 430px) {
+  .weekly-days { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .weekly-day { padding: 9px; }
+}

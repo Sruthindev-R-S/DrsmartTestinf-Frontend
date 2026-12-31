@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { removeDoctorLeave, setDoctorLeave } from "../../api";
 import LeaveDateCalendar from "./LeaveDateCalendar";
-import TimeSlotSelector from "./TimeSlotSelector";
+import { sessionsOn, maxSessions } from "../data/doctorSchedule";
 import {
   addDaysToIsoDate,
   formatDateDisplay,
@@ -9,8 +9,6 @@ import {
   getWeekdayFromIsoDate,
   isIsoDateValue,
 } from "../../utils/dateFormat";
-
-const MAX_SLOTS_PER_REQUEST = 24;
 
 function groupLeavesByDate(leaveDates, leaveSlots) {
   const byDate = new Map();
@@ -64,8 +62,7 @@ function buildBookingFeedback(response, cancelBookings) {
 export default function DoctorLeaveManager({
   leaveDates = [],
   leaveSlots = [],
-  consultationTimes = [],
-  availableDays = [],
+  schedule = {},
   isLoading = false,
   loadError = "",
   onRefreshLeaves,
@@ -74,9 +71,6 @@ export default function DoctorLeaveManager({
   const [selectedDate, setSelectedDate] = useState("");
   const [scope, setScope] = useState("date");
   const [selectedSlots, setSelectedSlots] = useState([]);
-  const [customSlots, setCustomSlots] = useState([]);
-  const [customSlotInput, setCustomSlotInput] = useState("");
-  const [customPickerField, setCustomPickerField] = useState(null);
   const [cancelBookings, setCancelBookings] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [removingKey, setRemovingKey] = useState(null);
@@ -86,10 +80,12 @@ export default function DoctorLeaveManager({
 
   const todayIso = getTodayIsoDate();
   const tomorrowIso = addDaysToIsoDate(todayIso, 1);
+  const availableDays = Object.keys(schedule);
+  const consultationTimes = sessionsOn(schedule, selectedDate);
   const activeConfiguredSelections = selectedSlots.filter((slot) => consultationTimes.includes(slot));
   const selectedWeekday = isIsoDateValue(selectedDate) ? getWeekdayFromIsoDate(selectedDate) : "";
   const isOutsideRegularDays = Boolean(
-    selectedWeekday && availableDays.length > 0 && !availableDays.includes(selectedWeekday)
+    selectedWeekday && !consultationTimes.length
   );
   const hasFullDayLeaveOnSelected = Boolean(selectedDate && leaveDates.includes(selectedDate));
   const existingSlotsOnSelected = selectedDate
@@ -107,6 +103,7 @@ export default function DoctorLeaveManager({
   function handleDateChange(value) {
     clearFeedback();
     setSelectedDate(value);
+    setSelectedSlots([]);
   }
 
   function toggleConfiguredSlot(slot) {
@@ -114,56 +111,6 @@ export default function DoctorLeaveManager({
     setSelectedSlots((current) =>
       current.includes(slot) ? current.filter((item) => item !== slot) : [...current, slot]
     );
-  }
-
-  function handleAddCustomSlot() {
-    clearFeedback();
-    const candidates = customSlotInput
-      .split(",")
-      .map((item) => item.trim())
-      .filter(Boolean);
-
-    if (candidates.length === 0) return;
-
-    const nextSelected = [...activeConfiguredSelections];
-    const nextCustom = [...customSlots];
-
-    for (const candidate of candidates) {
-      if (consultationTimes.includes(candidate)) {
-        if (!nextSelected.includes(candidate)) {
-          nextSelected.push(candidate);
-        }
-      } else if (!nextCustom.includes(candidate)) {
-        nextCustom.push(candidate);
-      }
-    }
-
-    const total = new Set([...nextSelected, ...nextCustom]).size;
-    if (total > MAX_SLOTS_PER_REQUEST) {
-      setErrorMessage(`You can select at most ${MAX_SLOTS_PER_REQUEST} time slots in one request.`);
-      return;
-    }
-
-    setSelectedSlots(nextSelected);
-    setCustomSlots(nextCustom);
-    setCustomSlotInput("");
-  }
-
-  function removeCustomSlot(slotToRemove) {
-    clearFeedback();
-    setCustomSlots((current) => current.filter((item) => item !== slotToRemove));
-  }
-
-  function collectPendingSlots() {
-    const combined = [...activeConfiguredSelections, ...customSlots];
-    if (customSlotInput.trim()) {
-      const typed = customSlotInput
-        .split(",")
-        .map((item) => item.trim())
-        .filter(Boolean);
-      combined.push(...typed);
-    }
-    return [...new Set(combined)];
   }
 
   async function handleSubmitLeave(event) {
@@ -186,13 +133,13 @@ export default function DoctorLeaveManager({
     };
 
     if (scope === "time_slot") {
-      const slotsToCancel = collectPendingSlots();
+      const slotsToCancel = activeConfiguredSelections;
       if (slotsToCancel.length === 0) {
-        setErrorMessage("Select at least one consultation slot or choose a custom time period.");
+        setErrorMessage("Select a scheduled session for this date.");
         return;
       }
-      if (slotsToCancel.length > MAX_SLOTS_PER_REQUEST) {
-        setErrorMessage(`You can cancel at most ${MAX_SLOTS_PER_REQUEST} time slots in one request.`);
+      if (slotsToCancel.length > maxSessions) {
+        setErrorMessage(`You can cancel at most ${maxSessions} time slots in one request.`);
         return;
       }
       if (slotsToCancel.length === 1) {
@@ -213,9 +160,6 @@ export default function DoctorLeaveManager({
       });
 
       setSelectedSlots([]);
-      setCustomSlots([]);
-      setCustomSlotInput("");
-      setCustomPickerField(null);
       setStatusMessage(response?.message || `Leave set for ${formatDateDisplay(selectedDate)}.`);
       setStatusDetails(buildBookingFeedback(response, cancelBookings));
     } catch (requestError) {
@@ -425,69 +369,10 @@ export default function DoctorLeaveManager({
                 </div>
               ) : (
                 <p className="leave-empty-sessions-hint">
-                  No preset consultation slots found. Select a start and end time period below.
+                  {selectedDate ? "No sessions scheduled for this day." : "Select a date to see its sessions."}
                 </p>
               )}
 
-              <div className="settings-group">
-                <span className="leave-field-label">
-                  {consultationTimes.length > 0 ? "Or Add Custom Time Period (Optional)" : "Time Period"}
-                </span>
-                <div className="leave-custom-picker-wrap">
-                  <TimeSlotSelector
-                    value={customSlotInput}
-                    compact
-                    labelPrefix="Custom leave time period"
-                    emptyPlaceholder="Select time"
-                    defaultRange={consultationTimes[0] || "10:00 AM - 02:00 PM"}
-                    disabled={isBusy}
-                    openField={customPickerField}
-                    onOpenFieldChange={setCustomPickerField}
-                    onChange={(nextValue) => {
-                      clearFeedback();
-                      setCustomSlotInput(nextValue);
-                    }}
-                    onClear={() => {
-                      clearFeedback();
-                      setCustomSlotInput("");
-                    }}
-                  />
-                  <div className="leave-custom-add-row">
-                    <button
-                      type="button"
-                      className="btn-add-slot"
-                      onClick={() => {
-                        setCustomPickerField(null);
-                        handleAddCustomSlot();
-                      }}
-                      disabled={isBusy || !customSlotInput.trim()}
-                    >
-                      + Add Time Period
-                    </button>
-                    <span className="leave-field-helper">
-                      Pick valid hours, minutes, and AM/PM. Up to {MAX_SLOTS_PER_REQUEST} slots.
-                    </span>
-                  </div>
-                </div>
-
-                {customSlots.length > 0 && (
-                  <div className="leave-custom-chips">
-                    {customSlots.map((slot) => (
-                      <span key={slot} className="leave-custom-chip">
-                        <span>{slot}</span>
-                        <button
-                          type="button"
-                          aria-label={`Remove ${slot}`}
-                          onClick={() => removeCustomSlot(slot)}
-                          disabled={isBusy}
-                        >
-                          &times;
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
             </div>
           )}
 
@@ -515,7 +400,7 @@ export default function DoctorLeaveManager({
             <button
               type="submit"
               className="btn-settings-save"
-              disabled={isBusy || isLoading}
+              disabled={isBusy || isLoading || (scope === "time_slot" && !activeConfiguredSelections.length)}
             >
               {isSubmitting
                 ? "Setting Leave…"
@@ -541,6 +426,7 @@ export default function DoctorLeaveManager({
             <div className="leave-schedule-list">
               {groupedLeaves.map((entry) => {
                 const weekday = getWeekdayFromIsoDate(entry.date);
+                const daySessions = sessionsOn(schedule, entry.date);
                 const formatted = formatDateDisplay(entry.date);
                 const isPast = entry.date < todayIso;
                 const fullDayKey = `date:${entry.date}`;
@@ -587,13 +473,13 @@ export default function DoctorLeaveManager({
                       )}
                     </div>
 
-                    {entry.isFullDay && consultationTimes.length > 1 && (
+                    {entry.isFullDay && daySessions.length > 1 && (
                       <div className="leave-reopen-single-wrap">
                         <span className="leave-reopen-single-label">
                           Reopen a single session (keeps remaining sessions on leave):
                         </span>
                         <div className="leave-reopen-single-chips">
-                          {consultationTimes.map((slot) => {
+                          {daySessions.map((slot) => {
                             const reopenKey = `reopen-one:${entry.date}::${slot}`;
                             return (
                               <button

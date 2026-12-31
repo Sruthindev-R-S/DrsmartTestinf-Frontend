@@ -84,13 +84,8 @@ export function registerDoctor(doctorData) {
         : doctorData.qualifications
         ? (Array.isArray(doctorData.qualifications) ? doctorData.qualifications : [doctorData.qualifications])
         : [],
-      available_days: Array.isArray(doctorData.available_days)
-        ? doctorData.available_days
-        : doctorData.workingDays || [],
+      schedule: doctorData.schedule,
       count: Number(doctorData.count),
-      consultation_time: Array.isArray(doctorData.consultation_time)
-        ? doctorData.consultation_time.join(", ")
-        : doctorData.consultation_time || doctorData.times?.join(", ") || "",
     },
   });
 }

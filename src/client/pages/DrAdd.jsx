@@ -1,12 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../../components/Navbar";
-import TimeSlotSelector from "../components/TimeSlotSelector";
+import WeeklySchedule from "../components/WeeklySchedule";
 import { registerDoctor, verifyDoctorEmail } from "../../api";
-import { getNextSuggestedTimeRange } from "../../utils/timeSlot";
+import { scheduleError } from "../data/doctorSchedule";
 import "./DrLogin.css";
-
-const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 const initialForm = {
   name: "",
@@ -15,15 +13,13 @@ const initialForm = {
   password: "",
   confirmPassword: "",
   qualifications: [""],
-  times: [""],
-  wdates: [],
-  dailyPatientCount: "",
+  schedule: {},
+  sessionCapacity: "",
 };
 
 export default function DrAdd() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState(initialForm);
-  const [activeSlotPicker, setActiveSlotPicker] = useState(null);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -42,37 +38,15 @@ export default function DrAdd() {
   }
 
   function addEntry(field) {
-    if (field === "times") {
-      const nextIndex = formData.times.length;
-      const suggested = getNextSuggestedTimeRange(formData.times);
-      setFormData({ ...formData, times: [...formData.times, suggested] });
-      setActiveSlotPicker({ index: nextIndex, field: "start" });
-      return;
-    }
     setFormData({ ...formData, [field]: [...formData[field], ""] });
   }
 
   function removeEntry(field, index) {
     if (formData[field].length === 1) return;
-    if (field === "times") {
-      setActiveSlotPicker((current) => {
-        if (!current) return null;
-        if (current.index === index) return null;
-        if (current.index > index) return { ...current, index: current.index - 1 };
-        return current;
-      });
-    }
     setFormData({
       ...formData,
       [field]: formData[field].filter((_, entryIndex) => entryIndex !== index),
     });
-  }
-
-  function handleWeekdayToggle(day) {
-    const wdates = formData.wdates.includes(day)
-      ? formData.wdates.filter((d) => d !== day)
-      : [...formData.wdates, day];
-    setFormData({ ...formData, wdates });
   }
 
   async function handleSubmit(event) {
@@ -85,14 +59,9 @@ export default function DrAdd() {
       return;
     }
 
-    if (formData.wdates.length === 0) {
-      setError("Please select at least one available operating day.");
-      return;
-    }
-
-    const cleanTimes = formData.times.filter(Boolean);
-    if (cleanTimes.length === 0) {
-      setError("Please select at least one consultation session slot.");
+    const scheduleIssue = scheduleError(formData.schedule, true);
+    if (scheduleIssue) {
+      setError(scheduleIssue);
       return;
     }
 
@@ -106,9 +75,8 @@ export default function DrAdd() {
         password: formData.password,
         phone_number: formData.phone.trim(),
         medical_qualifications: formData.qualifications.filter(Boolean),
-        available_days: formData.wdates,
-        consultation_time: cleanTimes.join(", "),
-        count: Number(formData.dailyPatientCount),
+        schedule: formData.schedule,
+        count: Number(formData.sessionCapacity),
       });
 
       setStatus(response.message || "Verification email sent successfully! Please enter the OTP sent to your email.");
@@ -340,76 +308,27 @@ export default function DrAdd() {
                   </button>
                 </div>
 
-                <div className="dr-form-group">
-                  <label>Consultation Session Slots</label>
-                  {formData.times.map((time, index) => (
-                    <div className="dynamic-entry-row" key={`time-${index}`}>
-                      <TimeSlotSelector
-                        value={time}
-                        labelPrefix={`Session slot ${index + 1}`}
-                        emptyPlaceholder="Select session time"
-                        openField={activeSlotPicker?.index === index ? activeSlotPicker.field : null}
-                        onOpenFieldChange={(field) =>
-                          setActiveSlotPicker((current) => {
-                            if (field) return { index, field };
-                            return current?.index === index ? null : current;
-                          })
-                        }
-                        onChange={(nextValue) => updateEntry("times", index, nextValue)}
-                        onRemove={
-                          formData.times.length > 1
-                            ? () => removeEntry("times", index)
-                            : undefined
-                        }
-                      />
-                    </div>
-                  ))}
-                  <button
-                    type="button"
-                    className="btn-add-entry"
-                    onClick={() => addEntry("times")}
-                  >
-                    + Add Time Slot
-                  </button>
-                </div>
+                <WeeklySchedule
+                  schedule={formData.schedule}
+                  onChange={(schedule) => setFormData((current) => ({ ...current, schedule }))}
+                  disabled={isSubmitting}
+                />
 
                 <div className="dr-form-group">
                   <label htmlFor="reg-daily-patient-count">
-                    Daily Patient Limit <span style={{ color: "#dc2626" }}>*</span>
+                    Patient limit per session <span style={{ color: "#dc2626" }}>*</span>
                   </label>
                   <input
                     id="reg-daily-patient-count"
-                    name="dailyPatientCount"
+                    name="sessionCapacity"
                     type="number"
                     min="1"
                     step="1"
-                    placeholder="Enter daily patient limit"
-                    value={formData.dailyPatientCount}
+                    placeholder="Enter patients per session"
+                    value={formData.sessionCapacity}
                     onChange={handleChange}
                     required
                   />
-                </div>
-
-                <div className="dr-form-group">
-                  <label>Clinic Operating Days</label>
-                  <div className="weekday-checklist">
-                    {weekdays.map((day) => {
-                      const isChecked = formData.wdates.includes(day);
-                      return (
-                        <label
-                          key={day}
-                          className={`weekday-chip ${isChecked ? "checked" : ""}`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={isChecked}
-                            onChange={() => handleWeekdayToggle(day)}
-                          />
-                          <span>{day}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
                 </div>
 
                 <button

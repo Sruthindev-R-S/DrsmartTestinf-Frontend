@@ -1,3 +1,5 @@
+import { weekdays } from "./doctorSchedule.js";
+
 export const doctorProfileStorageKey = "drsmart-doctor-profile";
 
 function parseConsultationTimes(profile) {
@@ -39,16 +41,6 @@ function normalizeLeaveSlots(profile) {
     }));
 }
 
-const CANONICAL_WEEKDAYS = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
-];
-
 const WEEKDAY_ALIASES = {
   mon: "Monday",
   monday: "Monday",
@@ -86,7 +78,7 @@ function normalizeWorkingDays(profile) {
     .map((item) => WEEKDAY_ALIASES[String(item || "").trim().toLowerCase()])
     .filter(Boolean);
 
-  return CANONICAL_WEEKDAYS.filter((day) => normalized.includes(day));
+  return weekdays.filter((day) => normalized.includes(day));
 }
 
 export function normalizeDoctorProfile(profile = {}) {
@@ -96,9 +88,16 @@ export function normalizeDoctorProfile(profile = {}) {
     ? profile.qualifications.join(", ")
     : profile.qualifications || "";
 
-  const workingDays = normalizeWorkingDays(profile);
-
-  const sessionTimes = parseConsultationTimes(profile);
+  // The flat fields in a new API response are summaries. An empty schedule means closed.
+  const mapped = profile.schedule && typeof profile.schedule === "object" && !Array.isArray(profile.schedule);
+  const workingDays = mapped
+    ? weekdays.filter((day) => Array.isArray(profile.schedule[day]))
+    : normalizeWorkingDays(profile);
+  const shared = mapped ? [] : parseConsultationTimes(profile);
+  const schedule = Object.fromEntries(workingDays.map((day) => [
+    day, mapped ? parseConsultationTimes({ consultation_time: profile.schedule[day] }) : [...shared],
+  ]));
+  const sessionTimes = [...new Set(Object.values(schedule).flat())];
 
   return {
     id: profile.id || null,
@@ -111,7 +110,7 @@ export function normalizeDoctorProfile(profile = {}) {
     bookingNumber: profile.bookingNumber || profile.clinic_reference || profile.clinicReference || profile.clinic_ref || (profile.id ? `DR-${String(profile.id).padStart(5, "0")}` : ""),
     qualifications,
     medical_qualifications: Array.isArray(profile.medical_qualifications) ? profile.medical_qualifications : (qualifications ? qualifications.split(", ") : []),
-    consultation_time: profile.consultation_time || sessionTimes.join(", ") || "",
+    schedule,
     sessionTimes,
     leaveDates: normalizeLeaveDates(profile),
     leaveSlots: normalizeLeaveSlots(profile),

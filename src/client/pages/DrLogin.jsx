@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../../components/Navbar";
-import TimeSlotSelector from "../components/TimeSlotSelector";
+import WeeklySchedule from "../components/WeeklySchedule";
 import { saveDoctorProfile } from "../data/doctorProfile";
-import { forgotDoctorPassword, loginDoctor, registerDoctor, verifyDoctorEmail } from "../../api";
-import { getNextSuggestedTimeRange } from "../../utils/timeSlot";
+import { getDoctorProfile, forgotDoctorPassword, loginDoctor, registerDoctor, verifyDoctorEmail } from "../../api";
+import { scheduleError } from "../data/doctorSchedule";
 import "./DrLogin.css";
-
-const allWeekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 export default function DrLogin() {
   const navigate = useNavigate();
@@ -37,13 +35,18 @@ export default function DrLogin() {
   const [regPassword, setRegPassword] = useState("");
   const [regConfirmPassword, setRegConfirmPassword] = useState("");
   const [regQualifications, setRegQualifications] = useState([""]);
-  const [regWorkingDays, setRegWorkingDays] = useState([]);
-  const [regTimes, setRegTimes] = useState([""]);
-  const [activeSlotPicker, setActiveSlotPicker] = useState(null);
-  const [regDailyPatientCount, setRegDailyPatientCount] = useState("");
+  const [schedule, setSchedule] = useState({});
+  const [regSessionCapacity, setRegSessionCapacity] = useState("");
   const [regStatus, setRegStatus] = useState("");
   const [regError, setRegError] = useState("");
   const [isRegistering, setIsRegistering] = useState(false);
+
+  async function openDashboard(doctor) {
+    // Login returns identity only. Fetch the schedule before the dashboard reads the cache.
+    const profile = await getDoctorProfile().catch(() => null);
+    saveDoctorProfile(profile?.doctor ?? doctor);
+    navigate("/Dr/dashboard");
+  }
 
   async function handleLoginSubmit(e) {
     e.preventDefault();
@@ -75,8 +78,7 @@ export default function DrLogin() {
         return;
       }
 
-      saveDoctorProfile(doctor);
-      navigate("/Dr/dashboard");
+      await openDashboard(doctor);
     } catch (err) {
       setLoginError(err.message || "Sign in failed. Check your credentials.");
       setLoginStatus("");
@@ -108,8 +110,7 @@ export default function DrLogin() {
         email: verifyEmail.trim(),
         password: loginPassword || regPassword,
       });
-      saveDoctorProfile(res.doctor || res.user || res);
-      navigate("/Dr/dashboard");
+      await openDashboard(res.doctor || res.user || res);
     } catch (err) {
       setLoginError(err.message || "Invalid OTP verification code.");
     } finally {
@@ -173,12 +174,6 @@ export default function DrLogin() {
     }
   }
 
-  function handleWeekdayToggle(day) {
-    setRegWorkingDays((prev) =>
-      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
-    );
-  }
-
   function handleAddQualification() {
     setRegQualifications((prev) => [...prev, ""]);
   }
@@ -194,28 +189,6 @@ export default function DrLogin() {
     setRegQualifications((prev) => prev.filter((_, idx) => idx !== index));
   }
 
-  function handleAddTimeSlot() {
-    const nextIndex = regTimes.length;
-    const suggested = getNextSuggestedTimeRange(regTimes);
-    setRegTimes((prev) => [...prev, suggested]);
-    setActiveSlotPicker({ index: nextIndex, field: "start" });
-  }
-
-  function handleUpdateTimeSlot(index, val) {
-    setRegTimes((prev) => prev.map((item, idx) => (idx === index ? val : item)));
-  }
-
-  function handleRemoveTimeSlot(index) {
-    if (regTimes.length <= 1) return;
-    setActiveSlotPicker((current) => {
-      if (!current) return null;
-      if (current.index === index) return null;
-      if (current.index > index) return { ...current, index: current.index - 1 };
-      return current;
-    });
-    setRegTimes((prev) => prev.filter((_, idx) => idx !== index));
-  }
-
   async function handleRegisterSubmit(e) {
     e.preventDefault();
     setRegError("");
@@ -225,8 +198,9 @@ export default function DrLogin() {
       setRegError("Passwords do not match.");
       return;
     }
-    if (regWorkingDays.length === 0) {
-      setRegError("Please select at least one available working day.");
+    const error = scheduleError(schedule, true);
+    if (error) {
+      setRegError(error);
       return;
     }
 
@@ -234,14 +208,6 @@ export default function DrLogin() {
     setRegStatus("Registering clinic and doctor credentials...");
 
     const cleanQualifications = regQualifications.filter(Boolean);
-    const cleanTimes = regTimes.filter(Boolean);
-
-    if (cleanTimes.length === 0) {
-      setRegError("Please select at least one consultation session slot.");
-      setIsRegistering(false);
-      setRegStatus("");
-      return;
-    }
 
     try {
       const response = await registerDoctor({
@@ -250,9 +216,8 @@ export default function DrLogin() {
         password: regPassword,
         phone_number: regPhone.trim(),
         medical_qualifications: cleanQualifications,
-        available_days: regWorkingDays,
-        consultation_time: cleanTimes.join(", "),
-        count: Number(regDailyPatientCount),
+        schedule,
+        count: Number(regSessionCapacity),
       });
 
       setRegStatus(response.message || "Registration successful! Enter the OTP sent to your email to verify.");
@@ -707,75 +672,22 @@ export default function DrLogin() {
                     </button>
                   </div>
 
-                  <div className="dr-form-group">
-                    <label>Available Working Days</label>
-                    <div className="weekday-checklist">
-                      {allWeekdays.map((day) => {
-                        const isChecked = regWorkingDays.includes(day);
-                        return (
-                          <label
-                            key={day}
-                            className={`weekday-chip ${isChecked ? "checked" : ""}`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={isChecked}
-                              onChange={() => handleWeekdayToggle(day)}
-                            />
-                            <span>{day}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  <WeeklySchedule schedule={schedule} onChange={setSchedule} disabled={isRegistering} />
 
                   <div className="dr-form-group">
                     <label htmlFor="reg-daily-patient-count">
-                      Daily Patient Limit <span style={{ color: "#dc2626" }}>*</span>
+                      Patient limit per session <span style={{ color: "#dc2626" }}>*</span>
                     </label>
                     <input
                       id="reg-daily-patient-count"
                       type="number"
                       min="1"
                       step="1"
-                      placeholder="Enter daily patient limit"
-                      value={regDailyPatientCount}
-                      onChange={(e) => setRegDailyPatientCount(e.target.value)}
+                      placeholder="Enter patients per session"
+                      value={regSessionCapacity}
+                      onChange={(e) => setRegSessionCapacity(e.target.value)}
                       required
                     />
-                  </div>
-
-                  <div className="dr-form-group">
-                    <label>Consultation Session Times</label>
-                    {regTimes.map((time, idx) => (
-                      <div className="dynamic-entry-row" key={`time-${idx}`}>
-                        <TimeSlotSelector
-                          value={time}
-                          labelPrefix={`Consultation session ${idx + 1}`}
-                          emptyPlaceholder="Select session time"
-                          openField={activeSlotPicker?.index === idx ? activeSlotPicker.field : null}
-                          onOpenFieldChange={(field) =>
-                            setActiveSlotPicker((current) => {
-                              if (field) return { index: idx, field };
-                              return current?.index === idx ? null : current;
-                            })
-                          }
-                          onChange={(nextValue) => handleUpdateTimeSlot(idx, nextValue)}
-                          onRemove={
-                            regTimes.length > 1
-                              ? () => handleRemoveTimeSlot(idx)
-                              : undefined
-                          }
-                        />
-                      </div>
-                    ))}
-                    <button
-                      type="button"
-                      className="btn-add-entry"
-                      onClick={handleAddTimeSlot}
-                    >
-                      + Add Another Time Slot
-                    </button>
                   </div>
 
                   <button

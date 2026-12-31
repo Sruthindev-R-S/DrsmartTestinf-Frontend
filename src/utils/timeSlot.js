@@ -120,6 +120,13 @@ export function parseTimeRange(raw) {
     period: endParsed.period,
   };
 
+  // Match the API's legacy clinic shorthand: "4 - 6" is afternoon, "04:00 - 06:00" is morning.
+  if (!startParsed.hasExplicitPeriod && !endParsed.hasExplicitPeriod &&
+      /^[1-6](?::|$)/.test(parts[0]) && end.period === "AM" && end.hour !== 12) {
+    start = { ...start, period: "PM" };
+    end = { ...end, period: "PM" };
+  }
+
   // Infer PM for short/24h-ambiguous spans like "10 - 2" or "09:00 - 05:00"
   if (!endParsed.hasExplicitPeriod && timePartsToMinutes(end) <= timePartsToMinutes(start)) {
     if (end.period === "AM" && end.hour !== 12) {
