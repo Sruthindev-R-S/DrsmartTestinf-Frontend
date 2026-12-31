@@ -1,0 +1,34 @@
+.queue-live-banner, .queue-current, .queue-actions, .queue-progress {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.queue-live-banner {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-radius: 20px;
+  padding: clamp(24px, 3vw, 42px);
+  color: white;
+  background: radial-gradient(ellipse at top right, #428aff 0%, transparent 60%),
+    linear-gradient(125deg, #133998, #145ae7);
+}
+.queue-current > svg { box-sizing: content-box; padding: 15px; background: #ffffff24; border-radius: 18px; }
+.queue-current p { margin: 0; color: #e1ecff; font-size: 14px; font-weight: 600; }
+.queue-current h2 { margin: 4px 0 0; font-size: clamp(22px, 2.3vw, 32px); letter-spacing: -.03em; }
+.queue-live-banner .btn { background: white; color: #184bbf; border-color: transparent; }
+.queue-live-banner .btn:hover { background: #e4edff; }
+.queue-actions { gap: 8px; justify-content: end; flex-wrap: wrap; }
+.queue-actions .btn:first-child { background: transparent; color: inherit; border-color: currentColor; }
+.queue-progress { padding: 26px; justify-content: space-between; color: var(--muted); font-size: 14px; }
+.queue-progress strong { color: var(--ink); }
+.queue-progress progress { flex: 1; height: 10px; accent-color: var(--blue); }
+.queue-action-cell { text-align: right; }
+.queue-action-cell .btn { min-height: 36px; font-size: 13px; }
+@media (max-width: 600px) {
+  .queue-progress { flex-wrap: wrap; padding: 18px; }
+  .queue-progress progress { flex-basis: 100%; order: 3; }
+  .queue-current > svg { padding: 10px; width: 22px; height: 22px; }
+  .queue-live-banner { padding: 20px 16px; }
+  .queue-live-banner .queue-actions, .queue-live-banner > button { width: 100%; }
+  .queue-live-banner .queue-actions button { flex: auto; padding-inline: 8px; }
+}

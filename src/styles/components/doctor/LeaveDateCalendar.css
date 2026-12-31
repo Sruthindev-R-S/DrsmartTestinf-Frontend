@@ -1,0 +1,219 @@
+/* Interactive Leave Calendar */
+.leave-calendar {
+  background-color: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.leave-calendar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.leave-calendar-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.leave-cal-nav-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-size: 1.15rem;
+  line-height: 1;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 140ms ease;
+}
+
+.leave-cal-nav-btn:hover:not(:disabled) {
+  background-color: var(--tint);
+  border-color: var(--blue);
+  color: var(--accent);
+}
+
+.leave-cal-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.leave-calendar-month-label {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--ink);
+  min-width: 128px;
+  text-align: center;
+}
+
+.leave-calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+
+.leave-calendar-weekday {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  padding: 4px 0;
+}
+
+.leave-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.leave-calendar-spacer {
+  height: 38px;
+}
+
+.leave-cal-day {
+  position: relative;
+  height: 40px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background-color: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px;
+  transition: all 140ms ease;
+}
+
+.leave-cal-day:hover:not(:disabled) {
+  border-color: var(--blue);
+  background-color: var(--tint);
+}
+
+.leave-cal-day.today:not(.selected) {
+  border-color: var(--blue);
+  box-shadow: inset 0 0 0 1px rgba(25, 88, 231, 0.35);
+}
+
+.leave-cal-day.off-day:not(.selected):not(:disabled) {
+  background-color: var(--canvas);
+  color: var(--muted);
+}
+
+.leave-cal-day.has-full-leave:not(.selected) {
+  background-color: var(--danger-bg);
+  border-color: var(--danger-line);
+  color: var(--danger);
+}
+
+.leave-cal-day.has-slot-leave:not(.selected) {
+  background-color: var(--warning-bg);
+  border-color: var(--warning-line);
+  color: var(--warning);
+}
+
+.leave-cal-day.selected {
+  background-color: var(--blue);
+  border-color: var(--accent);
+  color: white;
+  box-shadow: 0 2px 8px rgba(25, 88, 231, 0.28);
+}
+
+.leave-cal-day:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  background-color: var(--canvas);
+}
+
+.leave-cal-day-num {
+  line-height: 1;
+}
+
+.leave-cal-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.leave-cal-dot.full {
+  background-color: var(--danger);
+}
+
+.leave-cal-dot.slot {
+  background-color: #d97706;
+}
+
+.leave-cal-day.selected .leave-cal-dot {
+  background-color: var(--paper);
+}
+
+.leave-calendar-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--canvas);
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.leave-cal-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.leave-cal-legend-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.leave-cal-legend-swatch.selected {
+  background-color: var(--blue);
+}
+
+.leave-cal-legend-swatch.full {
+  background-color: var(--danger);
+}
+
+.leave-cal-legend-swatch.slot {
+  background-color: #d97706;
+}
+
+.leave-cal-legend-swatch.off {
+  background-color: var(--line);
+}
+
+@media (max-width: 640px) {
+  .leave-calendar-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .leave-calendar-nav {
+    justify-content: space-between;
+  }
+}

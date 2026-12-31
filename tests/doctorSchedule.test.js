@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeDoctorProfile } from "../src/client/data/doctorProfile.js";
-import { scheduleError, sessionOptions, sessionsOn } from "../src/client/data/doctorSchedule.js";
+import { normalizeDoctorProfile } from "../src/data/doctor/doctorProfile.js";
+import { scheduleError, sessionOptions, sessionsOn } from "../src/data/doctor/doctorSchedule.js";
 
 const am = "09:00 AM - 12:00 PM";
 const pm = "02:00 PM - 05:00 PM";
@@ -45,4 +45,11 @@ test("dated filters preserve existing bookings without adding another day's sess
   const old = "05:00 PM - 07:00 PM";
   assert.deepEqual(sessionOptions(schedule, "2027-01-05", [old, pm]), [pm, old]);
   assert.deepEqual(sessionOptions(schedule, "all", []), [am, pm]);
+});
+
+test("sessions sort by start time across noon, with unknown times last", () => {
+  assert.deepEqual(
+    sessionOptions({ Monday: [pm, am] }, "all", ["Unscheduled", "12:30 PM", "08:45", pm]),
+    ["08:45", am, "12:30 PM", pm, "Unscheduled"],
+  );
 });

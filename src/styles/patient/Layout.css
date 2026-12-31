@@ -1,0 +1,12 @@
+.user-booking-main, .user-portal-main {
+  margin-left: var(--sidebar-width);
+  padding: clamp(32px, 4vw, 60px) 4%;
+  overflow-wrap: anywhere;
+}
+.user-booking-container, .user-portal-container { max-width: 960px; margin: auto; }
+.patient-heading { margin-bottom: 28px; }
+.patient-heading h1 { margin: 0; font-size: clamp(30px, 3vw, 40px); line-height: 1.2; letter-spacing: -.04em; }
+.patient-heading p { color: var(--muted); margin: 8px 0 0; font-size: 15px; }
+@media (max-width: 900px) {
+  .user-booking-main, .user-portal-main { margin-left: 0; padding-block: 28px; }
+}

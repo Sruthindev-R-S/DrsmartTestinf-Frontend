@@ -1,0 +1,71 @@
+.portal-nav {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-width);
+  background: var(--paper);
+  border-right: 1px solid var(--line);
+  padding: 32px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.portal-brand { padding-left: 10px; display: flex; text-decoration: none; }
+.portal-nav nav { margin: 52px 0 auto; padding-bottom: 36px; }
+.portal-nav nav p { margin: 0 14px 16px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.portal-nav nav a {
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 5px;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 700;
+}
+.portal-nav nav a:hover { color: var(--accent); background: var(--canvas); }
+.portal-nav nav a.active { color: var(--accent); background: var(--tint); }
+.portal-account { display: flex; align-items: center; gap: 12px; padding: 22px 4px; border-top: 1px solid var(--line); overflow-wrap: anywhere; font-size: 14px; }
+.portal-account > span, .doctor-chip-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-weight: 800;
+  background: var(--tint);
+  color: var(--accent);
+  text-transform: uppercase;
+}
+.portal-account small { display: block; font-size: 12px; color: var(--muted); }
+.portal-actions { display: flex; gap: 10px; }
+.portal-actions .btn { flex: 1; }
+
+@media (max-width: 900px) {
+  .portal-nav {
+    position: static;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 14px 4% 10px;
+    gap: 12px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .portal-brand { padding: 0; }
+  .portal-nav nav { grid-column: 1 / -1; grid-row: 2; display: flex; margin: 0; padding: 0; }
+  .portal-nav nav a { flex: auto; font-size: 14px; justify-content: center; padding: 12px 4px; gap: 6px; margin: 0; }
+  .portal-nav nav p, .portal-account { display: none; }
+}
+@media (max-width: 540px) {
+  .portal-actions .btn { width: 42px; padding: 0; border-radius: 50%; flex: none; }
+  .portal-actions .btn span { display: none; }
+  .portal-nav nav a { font-size: 12px; }
+  .portal-nav nav svg { width: 16px; }
+}
+@media (max-width: 360px) {
+  .portal-nav nav svg { display: none; }
+}

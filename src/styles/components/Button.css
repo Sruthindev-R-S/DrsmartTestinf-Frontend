@@ -1,0 +1,27 @@
+.btn, .theme-toggle, .build-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 17px;
+  min-height: 44px;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 700;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--paper);
+  text-decoration: none;
+  transition: background-color .16s, color .16s;
+}
+
+.btn:hover, .theme-toggle:hover, .build-button:hover { color: var(--accent); background: var(--tint); }
+.btn-primary, .build-button.active {
+  color: white;
+  background: var(--blue);
+  border-color: transparent;
+  box-shadow: 0 3px 6px #1958e71a, inset 0 1px #ffffff24;
+}
+.btn-primary:hover { background: #1048c6; color: white; }
+.theme-toggle { padding: 0; width: 44px; border-radius: 50%; }

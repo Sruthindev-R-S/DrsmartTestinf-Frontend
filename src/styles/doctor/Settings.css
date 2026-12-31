@@ -1,0 +1,28 @@
+.settings-profile-header, .settings-profile-identity, .settings-header-actions, .settings-action-row, .btn-inline-content {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.settings-profile-header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+}
+.settings-profile-identity .doctor-chip-avatar { width: 56px; height: 56px; font-size: 22px; }
+.settings-header-name { margin: 0; font-size: 21px; letter-spacing: -.03em; }
+.settings-header-role { font-size: 14px; color: var(--muted); margin: 2px 0; }
+.settings-header-ref { font-size: 12px; color: var(--accent); font-weight: 650; }
+.settings-header-actions { gap: 8px; flex-wrap: wrap; }
+.btn-inline-content { gap: 6px; }
+.jump-leave-badge { margin-left: 6px; color: var(--accent); }
+.settings-fields-grid { display: grid; gap: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.settings-group input:read-only { background: var(--canvas); border-color: transparent; }
+.clinic-profile .weekly-schedule { border-top: 1px solid var(--line); padding-top: 24px; margin: 28px 0 0; }
+.settings-section-divider { margin-bottom: 16px; }
+.settings-action-row { margin-top: 22px; }
+@media (max-width: 650px) {
+  .settings-fields-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .settings-header-actions > button { flex: auto; padding-inline: 10px; }
+}

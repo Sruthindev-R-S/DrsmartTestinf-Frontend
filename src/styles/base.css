@@ -1,0 +1,90 @@
+@import "./components/Button.css";
+
+:root {
+  color-scheme: light;
+  --ink: #101d3b;
+  --muted: #5a6b85;
+  --blue: #1958e7;
+  --accent: #1651d3;
+  --tint: #eaf1ff;
+  --canvas: #f5f8fe;
+  --paper: #fff;
+  --line: #dce3ef;
+  --success: #08664e;
+  --success-bg: #e1f7f0;
+  --danger: #ad3343;
+  --danger-bg: #fff0f1;
+  --shadow: 0 6px 22px #162a5806;
+  --sidebar-width: 240px;
+  --warning: #94500b;
+  --warning-bg: #fffae8;
+  --warning-line: #fde68a;
+  --danger-line: #fecaca;
+}
+
+:root.dark-theme {
+  color-scheme: dark;
+  --ink: #edf4ff;
+  --muted: #abbcd5;
+  --accent: #98baff;
+  --tint: #20375c;
+  --canvas: #0d1627;
+  --paper: #152138;
+  --line: #2c4160;
+  --success: #88e4cc;
+  --success-bg: #113b3b;
+  --danger: #ffa1ac;
+  --danger-bg: #482435;
+  --warning: #ffdb83;
+  --warning-bg: #3f311a;
+  --warning-line: #735628;
+  --danger-line: #87424e;
+}
+
+body {
+  margin: 0;
+  font: 500 16px/1.55 "Plus Jakarta Sans Variable", "Avenir Next", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-text-size-adjust: 100%;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, select { cursor: pointer; }
+button:disabled, select:disabled { opacity: .55; cursor: not-allowed; }
+:focus-visible { outline: 3px solid #709aff; outline-offset: 3px; }
+svg { flex-shrink: 0; }
+.page-loading { text-align: center; padding: 32px; }
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -.04em;
+  color: var(--ink);
+}
+
+.brand svg { color: var(--accent); }
+
+@media (max-width: 640px) {
+  .brand { font-size: 22px; gap: 7px; }
+  .brand svg { width: 31px; height: 31px; }
+}
+
+.dr-status-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  font-size: 14px;
+  color: var(--accent);
+  background: var(--tint);
+  border-radius: 12px;
+  margin: 18px 0;
+  overflow-wrap: anywhere;
+}
+.dr-status-message.error { color: var(--danger); background: var(--danger-bg); }
+.dr-status-message.success { color: var(--success); background: var(--success-bg); }

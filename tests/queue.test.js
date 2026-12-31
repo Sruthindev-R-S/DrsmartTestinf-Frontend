@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getSessionKey, toPatient } from "../src/client/data/queue.js";
+import { getSessionKey, toPatient } from "../src/data/doctor/queue.js";
 
 test("queue accepts single appointments and ranges", () => {
   for (const time of ["10:00 AM", "09:30:00", "9A - 12P", "11:59 am"]) {

@@ -1,19 +1,26 @@
-# React + Vite
+# DrSmart frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+DrSmart is a React application built with Vite. The router in `src/App.jsx` defines which pages are available. Patient booking, guest booking and subscription screens are kept in source and remain disabled in the router.
 
-Currently, two official plugins are available:
+## Development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Run `npm ci` to install dependencies and `npm run dev` to start Vite. To use a local backend, set `VITE_API_SERVER_URL=http://localhost:3000` in `.env.local` and keep the client base URL at `/api` for the Vite proxy. A configured `VITE_API_BASE_URL` overrides the client base URL.
 
-## React Compiler
+Run `npm test`, `npm run lint` and `npm run build` before shipping changes.
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+## Source layout
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+| Directory | Contents |
+| --- | --- |
+| `src/pages/` | Route screens, with separate `doctor/` and `patient/` folders |
+| `src/components/` | Shared UI and role-specific components |
+| `src/styles/` | Global theme in `base.css`, page styles by role and component styles under `components/` |
+| `src/hooks/` | React data hooks |
+| `src/data/` | Profile storage, schedule rules and data transformations by role |
+| `src/utils/` | Date, time and payment helpers |
+| `assets/` | Local illustrations and logos |
+| `tests/` | Node tests for schedules and queues |
 
-## Expanding the Oxlint configuration
+Keep JSX and CSS separate. For example, `src/pages/doctor/Queue.jsx` imports `src/styles/doctor/Queue.css` and shares the portal styles in `src/styles/doctor/Portal.css`. The common sign-in form layout lives in `src/components/AuthLayout.jsx` and `src/styles/components/AuthLayout.css`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+The browser API client is in `src/api.js`. The deployment worker in `src/worker.js` proxies API requests and serves built assets.
